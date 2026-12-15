@@ -1,0 +1,5174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Home Studio">
+<meta name="theme-color" content="#fff2f6">
+<title>✦ Widget & Home Studio ✦</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* =========================================
+   ベース設定・ガーリー可愛い背景＆アニメーション
+========================================= */
+:root {
+  --bg-main: #fff4f7;
+  --bg-dot: #f7d4df;
+  --card-bg: rgba(255, 255, 255, 0.94);
+  --border-soft: #f5d5e0;
+  --accent: #e07a9a;
+  --accent-hover: #cc6283;
+  --accent-light: #ffeff4;
+  --text-main: #59434a;
+  --text-sub: #987a83;
+  --shadow-cute: 0 10px 26px rgba(224, 122, 154, 0.14);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  background-color: #fff3f7;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(255, 214, 229, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(235, 222, 255, 0.5) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(255, 232, 214, 0.5) 0%, transparent 50%),
+    radial-gradient(#f3c6d5 1.6px, transparent 1.6px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 18px 18px;
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+button, input, select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+@keyframes animFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes animSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes animPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+@keyframes animBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-12px) scale(0.96, 1.04); }
+  60% { transform: translateY(0) scale(1.04, 0.96); }
+}
+@keyframes animSpinSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes animSparkleAura {
+  0%, 100% {
+    opacity: 0.96;
+    filter: drop-shadow(0 0 4px var(--glow-color, #ff96c3)) brightness(1);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 13px var(--glow-color, #ff96c3)) brightness(1.03);
+  }
+}
+.anim-float { animation: animFloat 2.8s ease-in-out infinite; }
+.anim-sway { animation: animSway 2.6s ease-in-out infinite; }
+.anim-pulse { animation: animPulse 2.2s ease-in-out infinite; }
+.anim-bounce { animation: animBounce 2.0s ease-in-out infinite; }
+.anim-spin { animation: animSpinSlow 9s linear infinite; }
+.anim-sparkle { animation: animSparkleAura 5.5s ease-in-out infinite; }
+.sticker-anim-inner {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+/* 上部ヘッダー */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 248, 251, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px dotted #efb8ca;
+  box-shadow: 0 4px 18px rgba(224, 122, 154, 0.1);
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  font-size: 16px;
+  color: #c2597a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.brand-icon {
+  display: inline-block;
+  animation: floatSlow 3s infinite ease-in-out;
+}
+.page {
+  display: none;
+  max-width: 1060px;
+  margin: auto;
+  padding: 14px 16px;
+  position: relative;
+  z-index: 1;
+}
+.page.active {
+  display: block;
+  animation: popIn 0.3s ease;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 0.94fr;
+  gap: 18px;
+}
+.panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--border-soft);
+  border-radius: 24px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-cute);
+}
+.panel h3 {
+  font-size: 14.5px;
+  margin: 0 0 10px;
+  color: #7d4757;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* 開閉ミニヒント */
+.tip-accordion {
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff6f9, #f9f5ff);
+  border: 1.5px dashed #eebccf;
+  overflow: hidden;
+}
+.tip-accordion-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #c2597a;
+  text-align: left;
+}
+.tip-accordion-body {
+  display: none;
+  padding: 8px 12px 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #6e525a;
+  border-top: 1px dashed #f3d2de;
+}
+.tip-accordion.open .tip-accordion-body {
+  display: block;
+  animation: popIn 0.2s ease;
+}
+.tip-accordion.open .tip-arrow {
+  transform: rotate(180deg);
+}
+.tip-arrow {
+  transition: transform 0.2s;
+  font-size: 10px;
+}
+.info-callout {
+  background: linear-gradient(135deg, #fff5f8, #fdf9ff);
+  border: 1.5px dashed #ebbcc9;
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6e525a;
+}
+.row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn, .pill {
+  border: 1.5px solid #efd0da;
+  border-radius: 16px;
+  padding: 8px 13px;
+  background: #fffbfc;
+  color: #6e525a;
+  font-size: 12.5px;
+  font-weight: 700;
+  min-height: 38px;
+  transition: transform 0.15s ease, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 3px 0 #f4dce4;
+}
+.btn:active, .pill:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 1px 0 #f4dce4;
+}
+.btn.primary {
+  background: linear-gradient(135deg, #ee92ae, #d96f90);
+  color: white;
+  border-color: #d96f90;
+  box-shadow: 0 4px 0 #b85574, 0 6px 14px rgba(217, 111, 144, 0.28);
+}
+.btn.active, .pill.active {
+  border: 2px solid #e07a9a;
+  background: #ffedf3;
+  color: #bc4e70;
+  box-shadow: 0 3px 0 #eab8c8;
+}
+.field {
+  padding: 9px 12px;
+  border: 1.5px solid #efd0da;
+  border-radius: 14px;
+  width: 100%;
+  background: #fffefe;
+  font-size: 16px;
+  color: var(--text-main);
+}
+.field:focus {
+  outline: none;
+  border-color: #e07a9a;
+  box-shadow: 0 0 0 3px rgba(224, 122, 154, 0.18);
+}
+.hex-input {
+  width: 82px;
+  padding: 4px 7px;
+  border: 1.5px solid #efd0da;
+  border-radius: 10px;
+  background: white;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #6e525a;
+  text-transform: uppercase;
+}
+.hint {
+  font-size: 11.5px;
+  color: var(--text-sub);
+  line-height: 1.55;
+}
+.preview {
+  background: radial-gradient(circle at top left, #ffebf2, #f3ecff 55%, #fff6f2);
+  border: 2px dashed #eab8c8;
+  border-radius: 22px;
+  min-height: 210px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sticky {
+  position: sticky;
+  top: 72px;
+  height: max-content;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.swatches .pill {
+  padding: 5px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: 14px;
+}
+.swatch {
+  width: 100%;
+  height: 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* iPhone標準ウィジェット比率 */
+.widget {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 12px 28px rgba(88, 69, 75, 0.18);
+  isolation: isolate;
+  color: #594b4b;
+  background: #f4e9dc;
+  width: 338px;
+  height: 158px;
+  flex-shrink: 0;
+  transition: background 0.25s, color 0.25s, width 0.3s, height 0.3s;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.widget.small { width: 158px; height: 158px; }
+.widget.large { width: 338px; height: 354px; }
+.widget .photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: none;
+  max-height: none;
+  z-index: -1;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.widget-photo-anim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: center center;
+}
+.widget .photo.contain-mode {
+  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: 92%;
+  max-height: 92%;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+.widget .photo.sticker-photo {
+  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: 86%;
+  max-height: 86%;
+  border: 4px solid #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+}
+.widget .cutout {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 82%;
+  max-height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.widget-media-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  touch-action: none;
+}
+#widgetPreview .widget-media-wrap.draggable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+#widgetPreview .widget-media-wrap.draggable:active {
+  cursor: grabbing;
+}
+.widget-content {
+  height: 100%;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 3;
+  pointer-events: none !important;
+}
+.widget-text-box {
+  display: inline-block;
+  position: relative;
+  transform-origin: center center;
+  pointer-events: none;
+}
+#widgetPreview .widget-text-box.draggable-text {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.widget .quote { font-size: 21px; line-height: 1.15; font-weight: 700; max-width: 100%; }
+.widget.small .quote { font-size: 17px; }
+.widget .date { font-size: 10.5px; letter-spacing: 0.14em; }
+.widget .big { font-size: 46px; line-height: 1; font-weight: 700; }
+.widget .center { justify-content: center; align-items: center; text-align: center; gap: 6px; }
+.widget .mini { font-size: 9.5px; letter-spacing: 0.14em; opacity: 0.85; }
+
+/* 可愛いフレーム装飾 */
+.widget-frame-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: inherit;
+}
+.wframe-camera .widget-frame-overlay {
+  border: 6px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 0 0 1.5px rgba(88, 69, 75, 0.2);
+}
+.wframe-camera .widget-frame-overlay::before {
+  content: "REC ●";
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #e2556f;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+.wframe-camera .widget-frame-overlay::after {
+  content: "[ + ]";
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(88, 69, 75, 0.75);
+}
+.wframe-antique .widget-frame-overlay {
+  border: 9px double #d4af37;
+  box-shadow: inset 0 0 12px rgba(138, 102, 24, 0.35);
+}
+.wframe-gameboy .widget-frame-overlay {
+  border-top: 12px solid #dcd7e3;
+  border-left: 12px solid #dcd7e3;
+  border-right: 12px solid #dcd7e3;
+  border-bottom: 34px solid #dcd7e3;
+  box-shadow: inset 0 0 0 3px #6b6475;
+}
+.wframe-gameboy .widget-frame-overlay::before {
+  content: "✚";
+  position: absolute;
+  bottom: -28px;
+  left: 14px;
+  font-size: 18px;
+  color: #585063;
+  line-height: 1;
+}
+.wframe-gameboy .widget-frame-overlay::after {
+  content: "● ●";
+  position: absolute;
+  bottom: -26px;
+  right: 14px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #c95b7a;
+  line-height: 1;
+}
+.wframe-cheki {
+  filter: sepia(0.14) contrast(0.96) brightness(1.03);
+}
+.wframe-cheki .widget-frame-overlay {
+  border-top: 10px solid #fffdf9;
+  border-left: 10px solid #fffdf9;
+  border-right: 10px solid #fffdf9;
+  border-bottom: 28px solid #fffdf9;
+  box-shadow: inset 0 0 0 1px rgba(180, 165, 150, 0.35);
+}
+.wframe-cheki .widget-frame-overlay::after {
+  content: "01A  FILM";
+  position: absolute;
+  bottom: -21px;
+  right: 10px;
+  font-size: 9px;
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  color: #a38f82;
+}
+.wframe-ribbon .widget-frame-overlay {
+  border: 5px solid #f6b8cb;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.widget-ribbon-svg {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 36px;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(184, 85, 116, 0.25));
+}
+
+/* 複数スライド＆ウィジェットチップ */
+.widget-dots {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(4px);
+  padding: 3px 7px;
+  border-radius: 99px;
+}
+.widget-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(88, 69, 75, 0.35);
+  border: 0;
+  padding: 0;
+}
+.widget-dot.active {
+  background: #e07a9a;
+  transform: scale(1.3);
+}
+.slide-thumbs-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 2px;
+  margin-top: 8px;
+  align-items: center;
+}
+.slide-thumb-item {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  border: 2px solid #efd0da;
+  background: #fff8fa;
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.slide-thumb-item.active {
+  border: 2.5px solid #e07a9a;
+  box-shadow: 0 3px 10px rgba(224, 122, 154, 0.28);
+}
+.slide-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.slide-thumb-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(88, 69, 75, 0.82);
+  color: white;
+  border: 0;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.widget-list-bar {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 6px 2px 2px;
+}
+.widget-chip {
+  border: 1.5px solid #efd0da;
+  background: #fffbfc;
+  border-radius: 14px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6e525a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.widget-chip.active {
+  border: 2px solid #e07a9a;
+  background: #ffedf3;
+  color: #bc4e70;
+}
+
+/* 開閉式かんたん使い方ガイド */
+.stephead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.step-badge {
+  background: linear-gradient(135deg, #f6c2d1, #e8a5b9);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 99px;
+  box-shadow: 0 3px 8px rgba(224, 122, 154, 0.25);
+}
+.howto-banner {
+  background: var(--card-bg);
+  border: 2px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-cute);
+}
+.howto-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 12.5px;
+  color: #c2597a;
+  padding: 2px 0;
+  text-align: left;
+}
+.howto-content {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed #f5d5e0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.howto-content.hidden {
+  display: none !important;
+}
+.howto-step-box {
+  background: #fff8fa;
+  border-radius: 14px;
+  padding: 10px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  border: 1px solid #f7dce5;
+}
+.howto-step-num {
+  display: inline-block;
+  background: #e07a9a;
+  color: white;
+  font-weight: 800;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+}
+
+/* iPhone実機比率プレビュー */
+.phone-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 8px;
+  background: radial-gradient(circle at center, #ffebf2, #f3ecff);
+  border: 2px dashed #eab8c8;
+  border-radius: 24px;
+}
+.phone {
+  width: 310px;
+  height: 672px;
+  border: 10px solid #2b262c;
+  border-radius: 52px;
+  background: #f5e8ed;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(88, 69, 75, 0.24), inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 86px;
+  height: 24px;
+  background: #171518;
+  border-radius: 20px;
+  z-index: 8;
+}
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px 0;
+  position: relative;
+  z-index: 6;
+  pointer-events: none;
+}
+.phone-date {
+  text-align: center;
+  margin: 22px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--phoneink, #594b4b);
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.home-canvas-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 68px);
+  gap: 8px 10px;
+  margin-top: 2px;
+  position: relative;
+  z-index: 2;
+}
+.grid-cell {
+  position: relative;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, outline 0.15s;
+}
+.phone.layout-edit-mode .grid-cell {
+  outline: 1.5px dashed rgba(224, 122, 154, 0.48);
+  background: rgba(255, 255, 255, 0.2);
+}
+.grid-cell.drag-over {
+  background: rgba(224, 122, 154, 0.32) !important;
+  outline: 2px solid #e07a9a !important;
+  transform: scale(1.04);
+}
+.grid-cell.tap-selected {
+  outline: 2.5px solid #e07a9a !important;
+  background: rgba(255, 240, 244, 0.48) !important;
+}
+.grid-widget-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  z-index: 3;
+}
+.grid-widget-box .widget {
+  transform: scale(0.751);
+  transform-origin: center center;
+  flex-shrink: 0;
+}
+.phone.layout-edit-mode .grid-widget-box .widget,
+.phone.layout-edit-mode .draggable-app {
+  cursor: grab;
+  touch-action: none;
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.88;
+  transform: translate(-50%, -50%) scale(1.06);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+}
+.app {
+  border: 0;
+  background: transparent;
+  text-align: center;
+  color: var(--phoneink, #594b4b);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0;
+  line-height: 1.2;
+}
+.appicon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  margin: 0 auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  position: relative;
+}
+.appicon img, .appicon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dock {
+  margin-top: auto;
+  margin-bottom: 8px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 10px 9px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+.dock .appicon {
+  margin-bottom: 0;
+}
+.home-bar {
+  width: 108px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 99px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* 壁紙ベース＆ステッカー */
+.wall-base-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-position: 50% 50%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform-origin: center center;
+}
+.phone.wall-edit-mode .wall-base-layer.has-photo {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  z-index: 3;
+}
+.wall-stickers-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wall-stickers-layer.behind-icons {
+  z-index: 1;
+}
+.wall-sticker {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+.wall-sticker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.wall-sticker.selected {
+  outline: 2px dashed #e07a9a;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.wall-sticker.frame-cutout img {
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.18));
+}
+.wall-sticker.frame-white {
+  background: white;
+  padding: 5px;
+  border-radius: 14px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+}
+.wall-sticker.frame-polaroid {
+  background: white;
+  padding: 6px 6px 20px;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.sticker-handle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e07a9a;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  z-index: 10;
+  touch-action: none;
+}
+.wall-sticker.selected .sticker-handle {
+  display: flex;
+}
+.sticker-handle.rotate { top: -15px; right: -15px; background: #c2597a; }
+.sticker-handle.resize { bottom: -15px; right: -15px; }
+.phone.wall-edit-mode .home-canvas-grid,
+.phone.wall-edit-mode .dock,
+.phone.wall-edit-mode .phone-date {
+  opacity: 0.22;
+  pointer-events: none;
+}
+.collage-box {
+  background: #fff8fa;
+  border: 1.5px solid #f5d5e0;
+  border-radius: 18px;
+  padding: 12px;
+  margin-top: 12px;
+}
+.sticker-thumbs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 6px 2px;
+  margin-top: 6px;
+}
+.sticker-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 2px solid #efd0da;
+  background: white;
+  padding: 3px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sticker-thumb.active {
+  border-color: #e07a9a;
+  background: #ffedf3;
+}
+.sticker-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #6e525a;
+  margin-top: 7px;
+}
+.slider-row input[type="range"] {
+  flex: 1;
+  accent-color: #e07a9a;
+}
+.wallpapers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.wall {
+  height: 54px;
+  border-radius: 15px;
+  border: 2.5px solid transparent;
+}
+.wall.active {
+  border-color: #e07a9a;
+  box-shadow: 0 4px 12px rgba(224, 122, 154, 0.25);
+}
+
+/* アプリアイコン一覧＆エディタ */
+.icon-select-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.icon-sel-card {
+  background: #fffbfc;
+  border: 1.5px solid #efd0da;
+  border-radius: 15px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+}
+.icon-sel-card.checked {
+  border-color: #e07a9a;
+  background: #ffedf3;
+}
+.icon-sel-card.is-hidden-app {
+  opacity: 0.58;
+}
+.icon-sel-preview {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+.icon-sel-preview img, .icon-sel-preview svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.icon-sel-info {
+  min-width: 0;
+  flex: 1;
+}
+.icon-sel-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icon-sel-sub {
+  font-size: 9.5px;
+  color: var(--text-sub);
+}
+.icon-sel-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.icon-sel-dl {
+  background: #ffffff;
+  border: 1px solid #efd0da;
+  border-radius: 8px;
+  padding: 3px 6px;
+  font-size: 9.5px;
+  color: #c2597a;
+  font-weight: 700;
+}
+.icon-editor {
+  background: #fff8fa;
+  border: 2px solid #eebccf;
+  border-radius: 18px;
+  padding: 13px;
+  margin-top: 10px;
+  display: none;
+}
+.icon-editor.active {
+  display: block;
+}
+.icon-live-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 1.5px solid #f5d5e0;
+  margin-bottom: 10px;
+}
+.icon-live-preview {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+.icon-live-preview img, .icon-live-preview svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.style-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.style-pill {
+  border: 1.5px solid #efd0da;
+  background: white;
+  border-radius: 11px;
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6e525a;
+  text-align: center;
+}
+.style-pill.active {
+  border: 2px solid #e07a9a;
+  background: #ffedf3;
+  color: #bc4e70;
+}
+.emoji-tabs {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.emoji-tab {
+  border: 1.5px solid #efd0da;
+  background: white;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 10.5px;
+  color: #7d686d;
+  white-space: nowrap;
+}
+.emoji-tab.active {
+  background: #e07a9a;
+  color: white;
+  border-color: #e07a9a;
+  font-weight: 700;
+}
+.emoji-candidates {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  margin-top: 7px;
+}
+.emoji-cand {
+  border: 1.5px solid #f5d5e0;
+  background: white;
+  border-radius: 10px;
+  height: 36px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.emoji-cand.active {
+  border: 2px solid #e07a9a;
+  background: #ffedf3;
+}
+.color-dots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  margin-top: 7px;
+}
+.color-dot {
+  height: 28px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+}
+.search-box {
+  background: white;
+  border: 1.5px solid #efd0da;
+  border-radius: 14px;
+  padding: 11px;
+  margin-top: 10px;
+}
+.file-btn-wrap {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.file-btn-wrap input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.001;
+  cursor: pointer;
+  z-index: 5;
+}
+
+/* iPhone設定方法ガイド */
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  background: #f6e1e8;
+  padding: 4px;
+  border-radius: 13px;
+  margin-bottom: 10px;
+}
+.guide-tab {
+  border: 0;
+  background: transparent;
+  padding: 7px 4px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7d686d;
+}
+.guide-tab.active {
+  background: white;
+  color: #c2597a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.guide-body {
+  display: none;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #5c4d51;
+}
+.guide-body.active {
+  display: block;
+}
+.guide-steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-steps li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.step-num {
+  background: #e07a9a;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.badge {
+  display: inline-block;
+  background: #e07a9a;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-left: 5px;
+}
+
+/* トースト・下部タブバー・iOS保存モーダル・モバイル最適化 */
+.toast {
+  position: fixed;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: rgba(125, 71, 87, 0.96);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(125, 71, 87, 0.35);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s ease, opacity 0.25s;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.mobile-tabbar {
+  display: none;
+}
+.mobile-subtabs {
+  display: none;
+}
+.preview-collapse-btn {
+  display: none;
+  border: 1.5px solid #efd0da;
+  background: #fff8fa;
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c2597a;
+}
+.ios-save-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 34, 38, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 150;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.ios-save-modal.open {
+  display: flex;
+}
+.ios-save-card {
+  background: white;
+  border-radius: 26px;
+  padding: 18px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+.ios-save-card img {
+  max-width: 100%;
+  max-height: 50vh;
+  border-radius: 16px;
+  margin: 12px 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+@media (max-width: 820px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .page { padding: 10px 12px; }
+  .icon-select-grid { grid-template-columns: repeat(2, 1fr); }
+  .howto-content { grid-template-columns: 1fr; }
+  .mobile-tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    background: rgba(255, 250, 252, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 2px dotted #efb8ca;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mobile-tabbar .btn {
+    width: 100%;
+    min-height: 42px;
+    font-size: 12.5px;
+    padding: 8px 6px;
+  }
+  .mobile-subtabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 5px;
+    border-radius: 16px;
+    border: 1.5px solid #f5d5e0;
+    margin-bottom: 10px;
+  }
+  #homeMobileTabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .mobile-subtab {
+    border: 0;
+    background: transparent;
+    border-radius: 11px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #8a6c75;
+  }
+  .mobile-subtab.active {
+    background: linear-gradient(135deg, #ee92ae, #d96f90);
+    color: white;
+    box-shadow: 0 3px 8px rgba(217, 111, 144, 0.25);
+  }
+  .mobile-tab-pane {
+    display: none !important;
+  }
+  .mobile-tab-pane.mobile-active {
+    display: block !important;
+  }
+  #createPage .layout > aside.sticky {
+    order: -1;
+    position: sticky;
+    top: calc(52px + env(safe-area-inset-top));
+    z-index: 25;
+  }
+  #createPage .layout > aside.sticky .panel {
+    padding: 10px 12px;
+    margin-bottom: 4px;
+  }
+  #createPage .layout > aside.sticky .preview {
+    min-height: 155px;
+    padding: 8px;
+  }
+  #createPage .layout > aside.sticky.collapsed .preview,
+  #createPage .layout > aside.sticky.collapsed #previewSlideControls {
+    display: none !important;
+  }
+  .preview-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 440px) {
+  .top { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+  .brand { font-size: 14px; }
+  .top .hint, .top .row { display: none; }
+  #widgetPreview { transform: scale(0.84); transform-origin: center; }
+  .swatches { grid-template-columns: repeat(3, 1fr); }
+  .phone-wrap { padding: 10px 2px; }
+  .phone { transform: scale(0.92); transform-origin: top center; margin-bottom: -52px; }
+  .emoji-candidates { grid-template-columns: repeat(6, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- 上部ナビゲーション -->
+<header class="top">
+  <div>
+    <div class="brand"><span class="brand-icon">🎀</span> Widget & Home Studio</div>
+    <div class="hint">iPhone実寸プレビューでかわいいウィジェット＆ホーム画面を作成</div>
+  </div>
+  <div class="row">
+    <button type="button" class="btn active" id="goCreateTop">① ウィジェット作成</button>
+    <button type="button" class="btn" id="goHomeTop">② ホーム画面着せ替え</button>
+  </div>
+</header>
+
+<!-- =========================================
+     STEP 1: ウィジェット作成ページ
+========================================= -->
+<section id="createPage" class="page active">
+  <div class="stephead">
+    <div>
+      <h2 style="margin:0;font-size:18px;color:#7d4757">✨ ① オリジナルウィジェットを作成</h2>
+    </div>
+    <span class="step-badge">STEP 1 / 2</span>
+  </div>
+
+  <!-- 開閉できるかんたん使い方ガイド -->
+  <div class="howto-banner">
+    <button type="button" class="howto-toggle" id="toggleHowto1">
+      <span>📖 はじめての方へ：かんたん使い方ガイド（タップで開閉）</span>
+      <span id="howtoArrow1">▼</span>
+    </button>
+    <div class="howto-content hidden" id="howtoContent1">
+      <div class="howto-step-box">
+        <div class="howto-step-num">STEP 1</div>
+        <div><strong>写真を選ぶ＆切り抜き：</strong>推しやペットの写真を追加。「背景透過」を押すとAIが自動で背景を消してくれます。</div>
+      </div>
+      <div class="howto-step-box">
+        <div class="howto-step-num">STEP 2</div>
+        <div><strong>文字・フレーム・動き：</strong>プレビュー上で写真や文字を直接指でドラッグ・2本指ピンチで拡大縮小＆回転できます。</div>
+      </div>
+      <div class="howto-step-box">
+        <div class="howto-step-num">STEP 3</div>
+        <div><strong>ホーム画面で配置確認：</strong>「完成！ホーム画面へ」を押すとiPhone実寸のホーム画面へ移動して保存できます。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 作成中のウィジェット一覧＆再編集バー -->
+  <div class="panel" style="padding:10px 13px;margin-bottom:10px">
+    <div class="row" style="justify-content:space-between">
+      <span style="font-size:12px;font-weight:800;color:#7d4757">🧩 作成中のウィジェット</span>
+      <button type="button" class="btn primary" id="addWidgetTopBarBtn" style="padding:4px 10px;font-size:11.5px;min-height:30px">＋ 新規追加</button>
+    </div>
+    <div class="widget-list-bar" id="createWidgetListBar"></div>
+  </div>
+
+  <!-- スマホ専用：カテゴリ切り替えタブ -->
+  <div class="mobile-subtabs" id="createMobileTabs">
+    <button type="button" class="mobile-subtab active" data-ctab="photo">📷 写真・位置</button>
+    <button type="button" class="mobile-subtab" data-ctab="text">📐 サイズ・文字</button>
+    <button type="button" class="mobile-subtab" data-ctab="style">🎨 色・枠・動き</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <!-- タブ1：写真・位置調整 -->
+      <div class="mobile-tab-pane mobile-active" data-cpane="photo">
+        <!-- パネル1: 写真追加・背景透過 -->
+        <div class="panel">
+          <h3><span>📷 1. 写真を追加・AI背景透過</span></h3>
+          <div class="tip-accordion">
+            <button type="button" class="tip-accordion-btn">
+              <span>💡 写真追加・スライド機能のヒントを見る</span>
+              <span class="tip-arrow">▼</span>
+            </button>
+            <div class="tip-accordion-body">
+              複数枚の写真を同時選択して追加できます。1つのウィジェット内でスライド切替ができ、写真ごとに「背景透過」や位置・動きを別々に設定できます。
+            </div>
+          </div>
+          <div class="row" style="gap:8px">
+            <label class="btn primary file-btn-wrap" style="flex:1">
+              <span>＋ 写真を追加（複数OK）</span>
+              <input type="file" id="photoInput" accept="image/*" multiple>
+            </label>
+            <button type="button" class="btn" id="removeBg">✂ 背景透過</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn" id="keepPhoto" style="padding:6px 10px;font-size:12px;min-height:34px">元の写真</button>
+            <button type="button" class="btn" id="clearPhoto" style="padding:6px 10px;font-size:12px;min-height:34px">削除</button>
+            <button type="button" class="pill" id="toggleAutoSlideBtn" style="padding:6px 10px;font-size:12px;min-height:34px">🎞️ 自動スライド：OFF</button>
+          </div>
+          <div class="slide-thumbs-bar" id="widgetSlideThumbs"></div>
+          <p class="hint" id="photoStatus" style="margin:6px 0 0">写真を追加するとプレビューに反映されます。</p>
+        </div>
+
+        <!-- パネル2: 写真の位置・大きさ・角度調整 -->
+        <div class="panel">
+          <h3><span>🎯 2. 写真の位置・大きさ・角度</span></h3>
+          <div class="tip-accordion">
+            <button type="button" class="tip-accordion-btn">
+              <span>💡 指での操作のコツを見る</span>
+              <span class="tip-arrow">▼</span>
+            </button>
+            <div class="tip-accordion-body">
+              プレビュー上の写真を<strong>1本指でドラッグ移動・2本指ピンチ（PCはホイール）で拡大縮小＆回転</strong>できます！下のスライダーでも細かく調整できます。
+            </div>
+          </div>
+          <div class="slider-row">
+            <span style="width:52px">大きさ</span>
+            <button type="button" class="btn" id="mediaZoomOut" style="padding:2px 10px;min-height:32px">−</button>
+            <input type="range" id="mediaScale" min="30" max="250" value="100">
+            <button type="button" class="btn" id="mediaZoomIn" style="padding:2px 10px;min-height:32px">＋</button>
+            <span id="mediaScaleVal" style="width:42px;text-align:right;font-weight:700">100%</span>
+          </div>
+          <div class="slider-row">
+            <span style="width:52px">左右位置</span>
+            <input type="range" id="mediaX" min="-180" max="180" value="0">
+          </div>
+          <div class="slider-row">
+            <span style="width:52px">上下位置</span>
+            <input type="range" id="mediaY" min="-180" max="180" value="0">
+          </div>
+          <div class="slider-row">
+            <span style="width:52px">角度</span>
+            <input type="range" id="mediaRotate" min="-180" max="180" value="0">
+          </div>
+          <div class="row" style="margin-top:8px;justify-content:flex-end">
+            <button type="button" class="btn" id="resetMediaPos" style="padding:5px 11px;font-size:11.5px;min-height:32px">🔄 位置・大きさをリセット</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ2：サイズ・デザイン・文字 -->
+      <div class="mobile-tab-pane" data-cpane="text">
+        <div class="panel">
+          <h3><span>📐 3. サイズ・デザイン・文字</span></h3>
+          <div class="hint" style="margin-bottom:5px">▼ ウィジェットサイズ</div>
+          <div class="row" id="sizes">
+            <button type="button" class="pill" data-size="small">小 (2×2)</button>
+            <button type="button" class="pill active" data-size="medium">中 (4×2)</button>
+            <button type="button" class="pill" data-size="large">大 (4×4)</button>
+          </div>
+
+          <div class="hint" style="margin:10px 0 5px">▼ レイアウトタイプ</div>
+          <div class="row" id="types">
+            <button type="button" class="pill active" data-type="photo">写真メイン</button>
+            <button type="button" class="pill" data-type="clock">時計</button>
+            <button type="button" class="pill" data-type="date">日付</button>
+            <button type="button" class="pill" data-type="quote">メッセージ</button>
+            <button type="button" class="pill" data-type="minimal">ミニマル</button>
+          </div>
+
+          <div class="row" style="margin-top:11px;justify-content:space-between">
+            <button type="button" class="pill active" id="toggleTextBtn">📝 文字を表示（ON）</button>
+            <button type="button" class="btn" id="clearTextBtn" style="padding:6px 10px;font-size:12px;min-height:34px">文字を消す</button>
+          </div>
+
+          <div id="textInputsWrap" style="margin-top:10px">
+            <div style="background:#fff8fa;border:1.5px solid #f5d5e0;border-radius:14px;padding:10px;margin-bottom:8px">
+              <div style="font-size:11.5px;font-weight:800;color:#7d4757;margin-bottom:5px">① メイン文字（大きく目立つ主役の文字）</div>
+              <input id="customText" class="field" style="margin-bottom:7px" placeholder="メインの文字（例: Have a sweet day ♡）">
+              <div class="row" style="gap:6px;margin-bottom:6px">
+                <span class="hint" style="font-weight:700">文字色：</span>
+                <input type="color" id="mainTextColor" value="#665044" style="width:32px;height:30px;border:1.5px solid #efd0da;border-radius:8px;background:white">
+                <button type="button" class="pill" data-mcol="#665044" style="background:#665044;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-mcol="#ffffff" style="background:#ffffff;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-mcol="#d96f90" style="background:#d96f90;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-mcol="#7a68a6" style="background:#7a68a6;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-mcol="#3d3538" style="background:#3d3538;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+              </div>
+              <div class="slider-row" style="margin-top:4px">
+                <span style="width:68px">大きさ：<strong id="mainTextSizeVal">21</strong></span>
+                <button type="button" class="btn" id="mainSizeDown" style="padding:2px 10px;min-height:32px">−</button>
+                <input type="range" id="mainTextSize" min="12" max="42" value="21">
+                <button type="button" class="btn" id="mainSizeUp" style="padding:2px 10px;min-height:32px">＋</button>
+              </div>
+            </div>
+
+            <div style="background:#fff8fa;border:1.5px solid #f5d5e0;border-radius:14px;padding:10px">
+              <div style="font-size:11.5px;font-weight:800;color:#7d4757;margin-bottom:5px">② サブ文字（添える小さめの文字）</div>
+              <input id="customSubText" class="field" style="margin-bottom:7px" placeholder="サブ文字（例: MY FAVORITE / 推しの名前）">
+              <div class="row" style="gap:6px;margin-bottom:6px">
+                <span class="hint" style="font-weight:700">文字色：</span>
+                <input type="color" id="subTextColor" value="#665044" style="width:32px;height:30px;border:1.5px solid #efd0da;border-radius:8px;background:white">
+                <button type="button" class="pill" data-scol="#665044" style="background:#665044;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-scol="#ffffff" style="background:#ffffff;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-scol="#d96f90" style="background:#d96f90;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-scol="#7a68a6" style="background:#7a68a6;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+                <button type="button" class="pill" data-scol="#3d3538" style="background:#3d3538;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+              </div>
+              <div class="slider-row" style="margin-top:4px">
+                <span style="width:68px">大きさ：<strong id="subTextSizeVal">11</strong></span>
+                <button type="button" class="btn" id="subSizeDown" style="padding:2px 10px;min-height:32px">−</button>
+                <input type="range" id="subTextSize" min="9" max="28" value="11">
+                <button type="button" class="btn" id="subSizeUp" style="padding:2px 10px;min-height:32px">＋</button>
+              </div>
+            </div>
+
+            <div style="background:#fff8fa;border:1.5px solid #f5d5e0;border-radius:14px;padding:10px;margin-top:8px">
+              <div class="row" style="justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:11.5px;font-weight:800;color:#7d4757">③ フォント・文字の配置位置</span>
+                <button type="button" class="btn" id="resetTextPosBtn" style="padding:3px 9px;font-size:11px;min-height:28px">🔄 位置リセット</button>
+              </div>
+              <div class="hint" style="margin-bottom:4px">▼ フォントスタイル</div>
+              <select id="fontSelect" class="field" style="margin-bottom:7px">
+                <option value="-apple-system, BlinkMacSystemFont, sans-serif">ナチュラル丸ゴシック</option>
+                <option value="Georgia, 'Times New Roman', serif">クラシック・セリフ体</option>
+                <option value="'Courier New', monospace">レトロ・タイプライター</option>
+                <option value="'Snell Roundhand', 'Apple Chancery', cursive">エレガント筆記体</option>
+                <option value="'Futura', 'Trebuchet MS', sans-serif">モダン・サンセリフ</option>
+              </select>
+              <div class="slider-row" style="margin-top:2px">
+                <span style="width:52px">左右位置</span>
+                <input type="range" id="textX" min="-150" max="150" value="0">
+              </div>
+              <div class="slider-row">
+                <span style="width:52px">上下位置</span>
+                <input type="range" id="textY" min="-150" max="150" value="0">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ3：カラー・フレーム・アニメーション -->
+      <div class="mobile-tab-pane" data-cpane="style">
+        <div class="panel">
+          <h3><span>🎨 4. カラー選択</span></h3>
+          <div class="swatches" id="palettes"></div>
+          <div class="row" style="margin-top:12px;gap:12px">
+            <label class="hint" style="display:flex;align-items:center;gap:6px">
+              背景色 <input type="color" id="bgColor" value="#f4e9dc">
+              <input type="text" id="bgColorHex" class="hex-input" value="#F4E9DC" maxlength="7" placeholder="#F4E9DC">
+            </label>
+            <label class="hint" style="display:flex;align-items:center;gap:6px">
+              全体文字色 <input type="color" id="inkColor" value="#665044">
+              <input type="text" id="inkColorHex" class="hex-input" value="#665044" maxlength="7" placeholder="#665044">
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3><span>🎀 5. フレーム・飾り方・動き</span></h3>
+          <div class="hint" style="margin:0 0 5px">▼ 可愛いフレーム（枠）</div>
+          <div class="row" id="widgetFrames">
+            <button type="button" class="pill active" data-wframe="none">なし</button>
+            <button type="button" class="pill" data-wframe="camera">📷 カメラ風</button>
+            <button type="button" class="pill" data-wframe="antique">🖼️ 額縁</button>
+            <button type="button" class="pill" data-wframe="gameboy">🎮 ゲーム機</button>
+            <button type="button" class="pill" data-wframe="cheki">🎞️ レトロチェキ</button>
+            <button type="button" class="pill" data-wframe="ribbon">🎀 リボン枠</button>
+          </div>
+
+          <div class="hint" style="margin:10px 0 5px">▼ 写真の飾り方スタイル</div>
+          <div class="row" id="photoStyles">
+            <button type="button" class="pill active" data-style="natural">全面フィット</button>
+            <button type="button" class="pill" data-style="contain">余白つき全体</button>
+            <button type="button" class="pill" data-style="sticker">白フチシール風</button>
+          </div>
+
+          <div class="hint" style="margin:10px 0 5px">▼ 写真ごとのアニメーション効果</div>
+          <div class="row" id="widgetAnims">
+            <button type="button" class="pill active" data-wanim="none">なし</button>
+            <button type="button" class="pill" data-wanim="float">☁️ ふわふわ</button>
+            <button type="button" class="pill" data-wanim="sway">🎀 ゆらゆら</button>
+            <button type="button" class="pill" data-wanim="pulse">💓 ぷにぷに</button>
+            <button type="button" class="pill" data-wanim="bounce">🐰 ぴょんぴょん</button>
+            <button type="button" class="pill" data-wanim="sparkle">✨ ぼんやり発光</button>
+          </div>
+
+          <div id="glowColorControls" class="row" style="display:none;margin-top:8px;padding:8px 10px;background:#fff8fa;border-radius:12px;border:1px solid #f5d5e0">
+            <span class="hint" style="font-weight:700">発光カラー：</span>
+            <input type="color" id="glowColorInput" value="#ff96c3" style="width:28px;height:26px;border:1px solid #efd0da;border-radius:6px;background:white">
+            <button type="button" class="pill" data-gcol="#ff96c3" style="background:#ff96c3;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+            <button type="button" class="pill" data-gcol="#c2a3ff" style="background:#c2a3ff;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+            <button type="button" class="pill" data-gcol="#8ce8d8" style="background:#8ce8d8;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+            <button type="button" class="pill" data-gcol="#ffe082" style="background:#ffe082;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+            <button type="button" class="pill" data-gcol="#99d6ff" style="background:#99d6ff;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%"></button>
+          </div>
+
+          <div class="row" id="widgetAnimTargets" style="margin-top:8px;justify-content:space-between">
+            <div class="row" style="gap:5px">
+              <span class="hint">対象：</span>
+              <button type="button" class="pill active" data-wtarget="media" style="padding:5px 10px;font-size:11.5px;min-height:32px">写真だけ</button>
+              <button type="button" class="pill" data-wtarget="text" style="padding:5px 10px;font-size:11.5px;min-height:32px">文字だけ</button>
+              <button type="button" class="pill" data-wtarget="both" style="padding:5px 10px;font-size:11.5px;min-height:32px">両方</button>
+            </div>
+            <button type="button" class="btn" id="applyAnimAllSlidesBtn" style="padding:4px 9px;font-size:11px;min-height:30px;display:none">✨ 全写真に同じ動きを適用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側（スマホでは上部固定）：リアルタイムプレビュー -->
+    <aside class="sticky" id="createPreviewAside">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h3 style="margin:0">🌷 プレビュー <span style="font-size:10px;font-weight:700;color:#b8758b">（指で移動・2本指拡大/回転）</span></h3>
+          <button type="button" class="preview-collapse-btn" id="toggleCreatePreviewBtn">▲ たたむ</button>
+        </div>
+        <div class="preview" id="widgetPreviewArea">
+          <div id="widgetPreview" class="widget medium"></div>
+        </div>
+        <div class="row" id="previewSlideControls" style="justify-content:center;margin-top:6px;display:none">
+          <button type="button" class="btn" id="prevSlideBtn" style="padding:3px 10px;font-size:11.5px;min-height:28px">◀ 前</button>
+          <span class="hint" id="slideCounterText" style="font-weight:800">1 / 1</span>
+          <button type="button" class="btn" id="nextSlideBtn" style="padding:3px 10px;font-size:11.5px;min-height:28px">次 ▶</button>
+        </div>
+        <div class="row" style="gap:6px;margin-top:8px">
+          <button type="button" class="btn primary" style="flex:1;padding:10px;font-size:13px" id="toHome">完成！ホーム画面へ →</button>
+          <button type="button" class="btn" style="padding:10px;font-size:12px;background:#fff3f7;border-color:#e5a9bc;color:#bc4e70" id="addAnotherWidgetBtn">＋ もう1個追加</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- =========================================
+     STEP 2: ホーム画面カスタマイズページ
+========================================= -->
+<section id="homePage" class="page">
+  <div class="stephead">
+    <div>
+      <h2 style="margin:0;font-size:18px;color:#7d4757">📱 ② ホーム画面をトータル着せ替え</h2>
+    </div>
+    <span class="step-badge">STEP 2 / 2</span>
+  </div>
+
+  <!-- 開閉できるホーム画面ガイド -->
+  <div class="howto-banner">
+    <button type="button" class="howto-toggle" id="toggleHowto2">
+      <span>📖 ホーム画面着せ替え・保存の流れ（タップで開閉）</span>
+      <span id="howtoArrow2">▼</span>
+    </button>
+    <div class="howto-content hidden" id="howtoContent2">
+      <div class="howto-step-box">
+        <div class="howto-step-num">1. 壁紙を作る</div>
+        <div>ベース画像やカラーを選び、推しやアイテム画像を切り貼りしてオリジナル壁紙をデザインします。</div>
+      </div>
+      <div class="howto-step-box">
+        <div class="howto-step-num">2. アイコンを整える</div>
+        <div>テーマ一括変更や「編集」ボタン（または画面上のアイコン直接タップ）で写真・プリセット・色でアイコンを作ります。</div>
+      </div>
+      <div class="howto-step-box">
+        <div class="howto-step-num">3. パーツ別に保存</div>
+        <div>保存パネルから「壁紙だけ」「アイコン一式」「ウィジェット」をそれぞれ保存してiPhoneに設定します。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- スマホ専用：STEP2 カテゴリ切り替えタブ -->
+  <div class="mobile-subtabs" id="homeMobileTabs">
+    <button type="button" class="mobile-subtab active" data-htab="preview">📱 画面・配置</button>
+    <button type="button" class="mobile-subtab" data-htab="wall">🖼️ 壁紙・シール</button>
+    <button type="button" class="mobile-subtab" data-htab="icons">🎀 アイコン</button>
+    <button type="button" class="mobile-subtab" data-htab="save">🎁 保存・手順</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <!-- iPhone実機プレビュー -->
+      <div class="panel mobile-tab-pane mobile-active" data-hpane="preview">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;gap:6px">
+          <h3 style="margin:0">📱 iPhone ホーム画面</h3>
+          <div class="row" style="gap:5px">
+            <button type="button" class="pill" id="toggleLayoutEditMode" style="padding:5px 9px;font-size:11px;min-height:32px">🧩 アイコン配置</button>
+            <button type="button" class="pill" id="toggleStickerLayerBtn" style="padding:5px 9px;font-size:11px;min-height:32px">🖼️ 画像：前</button>
+            <button type="button" class="pill" id="toggleWallEditMode" style="padding:5px 9px;font-size:11px;min-height:32px">🖐️ 壁紙調整</button>
+          </div>
+        </div>
+
+        <div id="layoutEditBanner" class="info-callout" style="display:none;margin-bottom:8px">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px">
+            <strong>🧩 自由配置モード中（ドラッグ＆ドロップOK）</strong>
+            <button type="button" class="btn" id="closeLayoutBannerBtn" style="padding:2px 8px;font-size:10.5px;min-height:24px">閉じる ✕</button>
+          </div>
+          <div class="row" style="margin-top:4px;gap:5px">
+            <button type="button" class="btn" id="moveWidgetUpBtn" style="padding:4px 9px;font-size:11px;min-height:30px">⬆ 1段上へ</button>
+            <button type="button" class="btn" id="moveWidgetDownBtn" style="padding:4px 9px;font-size:11px;min-height:30px">⬇ 1段下へ</button>
+            <button type="button" class="btn primary" id="addWidgetOnHomeBtn" style="padding:4px 10px;font-size:11px;min-height:30px">＋ ウィジェット追加</button>
+            <button type="button" class="btn" id="hideAllHomeIconsBtn" style="padding:4px 10px;font-size:11px;min-height:30px">🙈 アイコン全非表示</button>
+            <button type="button" class="btn" id="resetLayoutGridBtn" style="padding:4px 10px;font-size:11px;min-height:30px">🔄 リセット</button>
+          </div>
+        </div>
+
+        <!-- 配置中ウィジェット一覧バー -->
+        <div style="margin-bottom:8px">
+          <div class="row" style="justify-content:space-between">
+            <span class="hint" style="font-weight:700">📌 ウィジェット一覧（アイコンタップでも編集可）：</span>
+            <button type="button" class="btn" id="addWidgetQuickBtn" style="padding:3px 9px;font-size:11px;min-height:28px">＋ 追加</button>
+          </div>
+          <div class="widget-list-bar" id="homeWidgetListBar"></div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="phone">
+            <div class="wall-base-layer" id="wallBaseLayer"></div>
+            <div class="wall-stickers-layer" id="wallStickersLayer"></div>
+            <div class="island"></div>
+            <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+            <div class="phone-date" id="phoneDate"></div>
+            <div class="home-canvas-grid" id="homeCanvasGrid"></div>
+            <div class="dock" id="dock"></div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 壁紙ベース＆切り貼りコラージュ -->
+      <div class="panel mobile-tab-pane" data-hpane="wall">
+        <h3><span>🖼️ 壁紙のベース & 切り貼り</span></h3>
+        <div class="wallpapers" id="wallpapers"></div>
+        <div class="row" style="margin-top:10px;gap:6px">
+          <label class="btn file-btn-wrap" style="padding:7px 11px;font-size:12px;min-height:38px;flex:1">
+            <span>📁 フォルダからベース画像</span>
+            <input type="file" id="wallpaperInput" accept="image/*">
+          </label>
+          <button type="button" class="btn" id="searchWallGoogleBtn" style="padding:7px 10px;font-size:12px;min-height:38px">🌐 Google検索</button>
+          <div class="btn" style="padding:5px 9px;font-size:12px;min-height:38px;display:inline-flex;align-items:center;gap:5px">
+            🎨 単色
+            <input type="color" id="wallSolidColor" value="#f5e8ed" style="width:24px;height:22px;border:0;background:transparent;padding:0">
+            <input type="text" id="wallSolidColorHex" class="hex-input" style="width:74px;padding:2px 5px;font-size:11px" value="#F5E8ED" maxlength="7">
+          </div>
+          <button type="button" class="btn" id="resetWallBase" style="padding:7px 9px;font-size:11.5px;min-height:38px;display:none">解除</button>
+        </div>
+        <p class="hint" id="wallBaseStatus" style="margin:6px 0 0">プリセットや写真フォルダからベース壁紙を設定できます。</p>
+
+        <!-- ベース画像の位置・ズーム微調整 -->
+        <div id="wallBaseAdjust" style="display:none;margin-top:8px;padding:10px;background:#fff8fa;border:1.5px solid #f5d5e0;border-radius:14px">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px">
+            <span class="hint" style="font-size:11px">ベース画像の位置・ズーム微調整</span>
+            <button type="button" class="btn" id="resetWallPosBtn" style="padding:2px 8px;font-size:10.5px;min-height:28px">位置リセット</button>
+          </div>
+          <div class="slider-row" style="margin-top:0">
+            <span style="width:54px">拡大率</span>
+            <input type="range" id="wallZoom" min="50" max="250" value="100">
+          </div>
+          <div class="slider-row">
+            <span style="width:54px">左右位置</span>
+            <input type="range" id="wallPosX" min="-180" max="180" value="0">
+          </div>
+          <div class="slider-row">
+            <span style="width:54px">上下位置</span>
+            <input type="range" id="wallPosY" min="-280" max="280" value="0">
+          </div>
+          <div class="slider-row">
+            <span style="width:54px">ぼかし</span>
+            <input type="range" id="wallBlur" min="0" max="12" value="0">
+          </div>
+        </div>
+
+        <!-- 切り貼りステッカーコラージュ -->
+        <div class="collage-box">
+          <div style="font-size:13px;font-weight:800;color:#7d4757;margin-bottom:6px">✂️ 壁紙に好きな画像を切り貼り・自由配置</div>
+          <div class="row" style="gap:6px">
+            <label class="btn primary file-btn-wrap" style="padding:7px 11px;font-size:12px;min-height:38px">
+              <span>＋ 画像を追加（複数OK）</span>
+              <input type="file" id="addStickerInput" accept="image/*" multiple>
+            </label>
+            <button type="button" class="btn" id="stickerRemoveBg" style="padding:7px 11px;font-size:12px;min-height:38px">✂ 背景透過</button>
+            <button type="button" class="btn" id="searchStickerGoogleBtn" style="padding:7px 10px;font-size:12px;min-height:38px">🌐 Google検索</button>
+          </div>
+          <p class="hint" id="stickerStatus" style="margin:6px 0 0"></p>
+          <div class="sticker-thumbs" id="stickerThumbs"></div>
+          <div id="stickerControls" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #eebccf">
+            <div class="row" style="gap:5px;margin-bottom:6px">
+              <button type="button" class="pill active" data-sframe="cutout" style="padding:5px 9px;font-size:11px;min-height:32px">切り抜き影</button>
+              <button type="button" class="pill" data-sframe="white" style="padding:5px 9px;font-size:11px;min-height:32px">白フチ</button>
+              <button type="button" class="pill" data-sframe="polaroid" style="padding:5px 9px;font-size:11px;min-height:32px">チェキ風</button>
+              <button type="button" class="pill" data-sframe="none" style="padding:5px 9px;font-size:11px;min-height:32px">そのまま</button>
+            </div>
+            <div class="row" style="gap:5px;margin-bottom:6px">
+              <span class="hint" style="font-size:11px">動き：</span>
+              <button type="button" class="pill active" data-sanim="none" style="padding:4px 8px;font-size:10.5px;min-height:28px">なし</button>
+              <button type="button" class="pill" data-sanim="float" style="padding:4px 8px;font-size:10.5px;min-height:28px">☁️ ふわふわ</button>
+              <button type="button" class="pill" data-sanim="sway" style="padding:4px 8px;font-size:10.5px;min-height:28px">🎀 ゆらゆら</button>
+              <button type="button" class="pill" data-sanim="pulse" style="padding:4px 8px;font-size:10.5px;min-height:28px">💓 ぷに</button>
+              <button type="button" class="pill" data-sanim="bounce" style="padding:4px 8px;font-size:10.5px;min-height:28px">🐰 ぴょん</button>
+              <button type="button" class="pill" data-sanim="spin" style="padding:4px 8px;font-size:10.5px;min-height:28px">💫 くるくる</button>
+            </div>
+            <div class="slider-row">
+              <span style="width:46px">大きさ</span>
+              <input type="range" id="stickerScale" min="30" max="280" value="120">
+            </div>
+            <div class="slider-row">
+              <span style="width:46px">角度</span>
+              <input type="range" id="stickerRotate" min="-180" max="180" value="0">
+            </div>
+            <div class="row" style="margin-top:8px;justify-content:space-between">
+              <div class="row" style="gap:5px">
+                <button type="button" class="btn" id="stickerOrigBtn" style="padding:5px 8px;font-size:11px;min-height:32px">元画像に戻す</button>
+                <button type="button" class="btn" id="stickerFrontBtn" style="padding:5px 8px;font-size:11px;min-height:32px">最前面へ</button>
+              </div>
+              <button type="button" class="btn" id="stickerDeleteBtn" style="padding:5px 9px;font-size:11px;min-height:32px;color:#b84a5a">削除 ✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- アプリアイコンの変更・書き出し -->
+      <div class="panel mobile-tab-pane" data-hpane="icons">
+        <h3><span>🎀 アプリアイコン変更 <span class="badge">iPhone対応</span></span></h3>
+        <div class="row" id="iconThemes">
+          <button type="button" class="pill active" data-theme="pastel">パステル</button>
+          <button type="button" class="pill" data-theme="pink">ピンク</button>
+          <button type="button" class="pill" data-theme="mono">モノクロ</button>
+          <button type="button" class="pill" data-theme="brown">ブラウン</button>
+        </div>
+
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <span class="hint">カードタップで選択・「編集」で写真＆デザイン変更</span>
+          <div class="row">
+            <button type="button" class="btn" id="selectAllApps" style="padding:4px 9px;font-size:11px;min-height:30px">全選択</button>
+            <button type="button" class="btn" id="clearAllApps" style="padding:4px 9px;font-size:11px;min-height:30px">解除</button>
+          </div>
+        </div>
+
+        <!-- 個別アイコンカスタマイズエリア -->
+        <div class="icon-editor" id="iconEditor">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <strong style="font-size:13px">✦ <span id="editTargetTitle">LINE</span> のアイコンをカスタマイズ</strong>
+            <button type="button" class="btn" id="closeIconEditor" style="padding:3px 9px;font-size:11px;min-height:28px">閉じる ✕</button>
+          </div>
+
+          <div class="icon-live-box">
+            <div class="icon-live-preview" id="editLivePreview"></div>
+            <div style="flex:1;min-width:0">
+              <div class="hint" style="margin-bottom:3px">ホーム画面の表示名</div>
+              <input type="text" id="editIconLabel" class="field" style="padding:6px 9px" placeholder="アプリ名">
+            </div>
+          </div>
+
+          <!-- 写真・画像設定ボックス -->
+          <div class="search-box" style="margin-top:0;margin-bottom:10px;background:#fff5f8;border-color:#eebccf">
+            <div style="font-size:12px;font-weight:800;color:#7d4757;margin-bottom:6px">🖼️ 好きな写真・画像をアイコンに設定</div>
+            <div class="row" style="gap:6px">
+              <label class="btn primary file-btn-wrap" style="padding:7px 10px;font-size:11.5px;min-height:38px;flex:1">
+                <span>📁 写真フォルダから選択</span>
+                <input type="file" id="editIconPhoto" accept="image/*">
+              </label>
+              <button type="button" class="btn" id="openGoogleSearch" style="padding:7px 10px;font-size:11.5px;min-height:38px">🌐 Google検索</button>
+            </div>
+            <div class="hint" style="margin:8px 0 4px;font-weight:700">▼ ワンタップで使えるおしゃれアイコン素材（画像）</div>
+            <div class="emoji-candidates" id="presetIconImagesGrid" style="grid-template-columns:repeat(6,1fr)"></div>
+            <div class="row" style="margin-top:8px;gap:5px">
+              <input type="url" id="iconImageUrlInput" class="field" style="padding:6px 9px;flex:1;font-size:12px" placeholder="画像URLを貼り付け（https://...）">
+              <button type="button" class="btn" id="applyIconImageUrlBtn" style="padding:6px 10px;font-size:11px;min-height:34px">反映</button>
+            </div>
+            <div class="row" style="margin-top:7px;gap:6px">
+              <button type="button" class="btn" id="jumpHomePreviewFromIcon" style="width:100%;padding:7px 10px;font-size:11.5px;min-height:36px;background:#ffffff;border-color:#e5a9bc;color:#bc4e70">📱 ホーム画面プレビューで配置を確認する →</button>
+            </div>
+          </div>
+
+          <div style="margin-top:8px">
+            <div class="hint">▼ デザインスタイル</div>
+            <div class="style-pills" id="iconDesignStyles">
+              <button type="button" class="style-pill active" data-istyle="flat">フラット</button>
+              <button type="button" class="style-pill" data-istyle="gradient">グラデーション</button>
+              <button type="button" class="style-pill" data-istyle="glass">ガラス・艶</button>
+              <button type="button" class="style-pill" data-istyle="outline">線画ミニマル</button>
+              <button type="button" class="style-pill" data-istyle="sticker">白フチシール</button>
+              <button type="button" class="style-pill" data-istyle="neon">ダークネオン</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <div class="row" style="justify-content:space-between">
+              <span class="hint">▼ 絵文字・記号から選ぶ</span>
+              <input type="text" id="editIconEmoji" class="field" style="width:68px;padding:4px;text-align:center" maxlength="4">
+            </div>
+            <div class="emoji-tabs" id="emojiCatTabs">
+              <button type="button" class="emoji-tab active" data-ecat="sns">SNS・基本</button>
+              <button type="button" class="emoji-tab" data-ecat="cute">かわいい</button>
+              <button type="button" class="emoji-tab" data-ecat="cafe">カフェ・自然</button>
+              <button type="button" class="emoji-tab" data-ecat="symbol">記号・モノクロ</button>
+            </div>
+            <div class="emoji-candidates" id="emojiCandidates"></div>
+          </div>
+
+          <div style="margin-top:10px">
+            <div class="row" style="justify-content:space-between">
+              <span class="hint">▼ 背景カラー</span>
+              <label class="hint" style="display:flex;align-items:center;gap:4px">
+                自由色 <input type="color" id="editIconBg" style="width:28px;height:24px;border:1px solid #efd0da;border-radius:6px;background:white">
+                <input type="text" id="editIconBgHex" class="hex-input" style="width:76px;padding:2px 6px;font-size:11px" value="#F8DFE8" maxlength="7">
+              </label>
+            </div>
+            <div class="color-dots" id="iconColorDots"></div>
+          </div>
+
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <button type="button" class="btn" id="toggleIconHiddenBtn" style="padding:6px 10px;font-size:11.5px;min-height:34px">🙈 ホーム画面で非表示にする</button>
+            <button type="button" class="btn" id="resetIconItem" style="padding:6px 10px;font-size:11.5px;min-height:34px">初期に戻す</button>
+          </div>
+        </div>
+
+        <div class="icon-select-grid" id="iconSelectGrid"></div>
+
+        <div style="margin-top:14px">
+          <button type="button" class="btn primary" style="width:100%;padding:13px;font-size:14px" id="downloadProfile">
+            ✦ 選択したアイコンを一括インストール（.mobileconfig）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側（スマホでは「保存・手順」タブ）：仕上げ・保存パネル＆手順ガイド -->
+    <aside class="sticky mobile-tab-pane" data-hpane="save">
+      <div class="panel">
+        <h3><span>🎁 仕上げ・パーツ別保存</span></h3>
+        <div class="row" style="margin-bottom:10px">
+          <button type="button" class="btn" style="width:100%" id="backEdit">← ウィジェットの編集に戻る</button>
+        </div>
+        <div class="row" style="flex-direction:column;gap:9px">
+          <button type="button" class="btn primary" style="width:100%;padding:12px" id="saveWallpaperOnly">🖼️ ① 壁紙だけをPNG保存（iPhone壁紙設定用） ↓</button>
+          <button type="button" class="btn primary" style="width:100%;padding:12px;background:linear-gradient(135deg,#a57b8c,#845b6b);border-color:#845b6b" id="saveAllIconsZip">📦 ② アプリアイコン一式をZIP保存（個別PNG） ↓</button>
+          <button type="button" class="btn" style="width:100%" id="saveWidget">🧩 ③ ウィジェット単体をPNG保存（静止画） ↓</button>
+          <button type="button" class="btn" style="width:100%;background:#fff3f7;border-color:#e5a9bc;color:#bc4e70" id="saveWidgetVideo">🎬 ④ 動くウィジェットを動画保存（3秒ループ） ↓</button>
+          <button type="button" class="btn" style="width:100%" id="saveHome">📱 ⑤ ホーム画面全体（完成イメージ）を保存 ↓</button>
+        </div>
+        <p class="hint" id="saveStatus" style="margin-top:10px">壁紙・アプリアイコン・ウィジェットをそれぞれ別々に保存できます。</p>
+      </div>
+
+      <!-- 開閉できるiPhone設定方法ガイド -->
+      <div class="panel">
+        <div class="tip-accordion open" style="margin-bottom:0;border:0;background:transparent">
+          <button type="button" class="tip-accordion-btn" style="padding:2px 0 8px;font-size:13px">
+            <span>📱 実際にiPhone実機で設定する手順（タップで開閉）</span>
+            <span class="tip-arrow">▼</span>
+          </button>
+          <div class="tip-accordion-body" style="padding:8px 0 0;border-top:1.5px dashed #f5d5e0">
+            <div class="guide-tabs" id="guideTabs">
+              <button type="button" class="guide-tab active" data-guide="widget">① ウィジェット</button>
+              <button type="button" class="guide-tab" data-guide="wall">② 壁紙・空き枠</button>
+              <button type="button" class="guide-tab" data-guide="bulk">③ アイコン一括</button>
+              <button type="button" class="guide-tab" data-guide="shortcut">④ 個別アイコン</button>
+            </div>
+            <div class="guide-body active" id="guide-widget">
+              <div><strong>作成したウィジェット画像をiPhoneのホーム画面に置く方法：</strong></div>
+              <ul class="guide-steps">
+                <li><span class="step-num">1</span><span>上の<strong>「🧩 ③ ウィジェット単体をPNG保存」</strong>を押し、画像をiPhoneの「写真」アプリに保存します。</span></li>
+                <li><span class="step-num">2</span><span>無料アプリ<strong>「Widgetsmith」</strong>または<strong>「Color Widgets」</strong>をApp Storeから入れ、作ったサイズ（Small / Medium / Large）の「Photo（写真）」ウィジェットを作成して保存した画像を選びます。</span></li>
+                <li><span class="step-num">3</span><span>iPhoneのホーム画面の何もない場所を<strong>長押し</strong> → 左上の<strong>「編集（＋）」＞「ウィジェットを追加」</strong>からアプリを選び、好きな位置に配置します！</span></li>
+              </ul>
+            </div>
+            <div class="guide-body" id="guide-wall">
+              <div><strong>作成した壁紙の設定＆空きスペースを作る方法：</strong></div>
+              <ul class="guide-steps">
+                <li><span class="step-num">1</span><span>上の<strong>「🖼️ ① 壁紙だけをPNG保存」</strong>で壁紙画像を保存し、iPhoneの<strong>「設定 ＞ 壁紙 ＞ 新しい壁紙を追加」</strong>から設定します。</span></li>
+                <li><span class="step-num">2</span><span>iOS 18以降のiPhoneなら、ホーム画面長押しでアイコンやウィジェットを<strong>好きなマスへそのままドラッグ配置</strong>できます！</span></li>
+                <li><span class="step-num">3</span><span>古いiOSの場合は、<strong>「MD Blank」</strong>などの透明ウィジェットアプリを使うと、アイコンの間に空白スペースを作れます。</span></li>
+              </ul>
+            </div>
+            <div class="guide-body" id="guide-bulk">
+              <div><strong>選んだアイコンをまとめてホーム画面に追加（ショートカットアプリ不要）：</strong></div>
+              <ul class="guide-steps">
+                <li><span class="step-num">1</span><span>iPhoneの<strong>Safari</strong>でこのページを開き、「🎀 アイコン」タブの<strong>「一括インストール（.mobileconfig）」</strong>ボタンを押してダウンロードを「許可」します。</span></li>
+                <li><span class="step-num">2</span><span>iPhoneの<strong>「設定」アプリ</strong>を開き、一番上に出てくる<strong>「プロファイルがダウンロード済み」</strong>をタップします。</span></li>
+                <li><span class="step-num">3</span><span>右上の<strong>「インストール」</strong>をタップ（パスコード入力 → 再度インストール）すると、ホーム画面にアイコンが一気に並びます！</span></li>
+              </ul>
+            </div>
+            <div class="guide-body" id="guide-shortcut">
+              <div><strong>Safariを経由せずアプリが直接開く本格派の設定方法：</strong></div>
+              <ul class="guide-steps">
+                <li><span class="step-num">1</span><span>変更したいアプリの<strong>「PNG」ボタン</strong>（またはZIP保存）でアイコン画像をiPhoneの「写真」アプリに保存します。</span></li>
+                <li><span class="step-num">2</span><span>iPhone標準の<strong>「ショートカット」アプリ</strong>を開き、右上の<strong>「＋」</strong>＞<strong>「アプリを開く」</strong>をタップします。</span></li>
+                <li><span class="step-num">3</span><span>薄い青色の<strong>「アプリ」</strong>をタップして開きたいアプリを選び、共有アイコンから<strong>「ホーム画面に追加」</strong>をタップして保存した画像を選べば完了！</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<!-- iPhone片手操作用の下部タブバー -->
+<nav class="mobile-tabbar" aria-label="ステップ切り替え">
+  <button type="button" class="btn active" id="goCreateBottom">✨ ① ウィジェット作成</button>
+  <button type="button" class="btn" id="goHomeBottom">📱 ② ホーム画面着せ替え</button>
+</nav>
+
+<!-- iPhoneカメラロール保存用モーダル -->
+<div class="ios-save-modal" id="iosSaveModal">
+  <div class="ios-save-card">
+    <div style="font-weight:800;font-size:15px;color:#7d4757" id="iosSaveTitle">📱 iPhoneに画像を保存</div>
+    <div class="hint" style="margin-top:4px">下の「共有シートで保存」を押すか、<strong>画像を長押し →「写真に保存」</strong>でカメラロールへ直接保存できます！</div>
+    <img id="iosSaveImg" src="" alt="保存プレビュー">
+    <div class="row" style="gap:8px;margin-top:6px">
+      <button type="button" class="btn primary" id="iosShareSaveBtn" style="flex:1">📤 共有シートで保存</button>
+      <button type="button" class="btn" id="iosCloseSaveBtn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+document.addEventListener('click', e => {
+  const accBtn = e.target.closest('.tip-accordion-btn');
+  if (!accBtn) return;
+  const wrap = accBtn.closest('.tip-accordion');
+  if (wrap) wrap.classList.toggle('open');
+});
+
+const palettes = [
+  ['ミルクティー', '#f4e9dc', '#665044'],
+  ['ローズ', '#f8e8ed', '#805b68'],
+  ['ラベンダー', '#eeeafa', '#625a80'],
+  ['ミント', '#e7f1e9', '#4e6b5c'],
+  ['ブルー', '#e7f0f8', '#4c6278'],
+  ['イエロー', '#f8f0d9', '#75633d'],
+  ['ピーチ', '#fbe9df', '#805b4d'],
+  ['グレージュ', '#eae7e1', '#5f5a52'],
+  ['チェリー', '#f5e4e6', '#783d4a'],
+  ['ネイビー', '#26364b', '#f5eee5'],
+  ['チョコ', '#49352f', '#f6e8d8'],
+  ['ホワイト', '#fffdfb', '#554b4b']
+];
+
+let s = {
+  size: 'medium',
+  type: 'photo',
+  frame: 'none',
+  slides: [],
+  activeSlideIndex: 0,
+  autoSlide: false,
+  style: 'natural',
+  anim: 'none',
+  glowColor: '#ff96c3',
+  animTarget: 'media',
+  showText: true,
+  subText: '',
+  text: '',
+  mainColor: '#665044',
+  mainSize: 21,
+  subColor: '#665044',
+  subSize: 11,
+  textX: 0,
+  textY: 0,
+  font: '-apple-system, BlinkMacSystemFont, sans-serif',
+  bg: '#f4e9dc',
+  ink: '#665044',
+  wall: null,
+  wallIsPhoto: false,
+  wallNaturalW: 0,
+  wallNaturalH: 0,
+  wallZoom: 100,
+  wallOffsetX: 0,
+  wallOffsetY: 0,
+  wallBlur: 0,
+  theme: 'pastel'
+};
+let homeWidgets = [];
+let activeWidgetId = null;
+
+// iPhoneの写真（HEIC/高解像度含む）を安全にDataURLへ正規化するヘルパー
+function readFileAsDataURL(file, maxDim = 1400) {
+  return new Promise((resolve, reject) => {
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const isPng = file.type === 'image/png' || file.type === 'image/webp';
+        const out = canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.92);
+        URL.revokeObjectURL(objUrl);
+        resolve(out);
+      } catch (err) {
+        URL.revokeObjectURL(objUrl);
+        fallbackFileReader(file, resolve, reject);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      fallbackFileReader(file, resolve, reject);
+    };
+    img.src = objUrl;
+  });
+}
+
+function fallbackFileReader(file, resolve, reject) {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+}
+
+// アプリアイコン用の正方形（360x360）PNGへ正規化
+function normalizeSquareIconDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const size = 360;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const sw = img.naturalWidth || img.width;
+        const sh = img.naturalHeight || img.height;
+        const minSide = Math.min(sw, sh);
+        const sx = (sw - minSide) / 2;
+        const sy = (sh - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        URL.revokeObjectURL(objUrl);
+        resolve(canvas.toDataURL('image/png'));
+      } catch (e) {
+        URL.revokeObjectURL(objUrl);
+        fallbackFileReader(file, resolve, reject);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      fallbackFileReader(file, resolve, reject);
+    };
+    img.src = objUrl;
+  });
+}
+
+function cloneWidgetConfig(srcState) {
+  return {
+    size: srcState.size,
+    type: srcState.type,
+    frame: srcState.frame || 'none',
+    slides: srcState.slides.map(sl => ({ ...sl })),
+    activeSlideIndex: srcState.activeSlideIndex || 0,
+    autoSlide: !!srcState.autoSlide,
+    style: srcState.style,
+    anim: srcState.anim,
+    glowColor: srcState.glowColor || '#ff96c3',
+    animTarget: srcState.animTarget,
+    showText: srcState.showText,
+    subText: srcState.subText,
+    text: srcState.text,
+    mainColor: srcState.mainColor || srcState.ink,
+    mainSize: srcState.mainSize || 21,
+    subColor: srcState.subColor || srcState.ink,
+    subSize: srcState.subSize || 11,
+    textX: srcState.textX || 0,
+    textY: srcState.textY || 0,
+    font: srcState.font,
+    bg: srcState.bg,
+    ink: srcState.ink
+  };
+}
+
+function getCurrentSlide(stateObj = s) {
+  if (!stateObj.slides || stateObj.slides.length === 0) return null;
+  const idx = Math.max(0, Math.min(stateObj.slides.length - 1, stateObj.activeSlideIndex || 0));
+  stateObj.activeSlideIndex = idx;
+  return stateObj.slides[idx];
+}
+
+function syncCurrentStateToActiveHomeWidget() {
+  if (!activeWidgetId) return;
+  const target = homeWidgets.find(w => w.id === activeWidgetId);
+  if (!target) return;
+  Object.assign(target, cloneWidgetConfig(s));
+}
+
+function loadHomeWidgetIntoEditor(wId) {
+  const target = homeWidgets.find(w => w.id === wId);
+  if (!target) return;
+  activeWidgetId = target.id;
+  const copied = cloneWidgetConfig(target);
+  Object.assign(s, copied);
+  $('customSubText').value = s.subText || '';
+  $('customText').value = s.text || '';
+  $('fontSelect').value = s.font || '-apple-system, BlinkMacSystemFont, sans-serif';
+  document.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('active', x.dataset.size === s.size));
+  document.querySelectorAll('[data-type]').forEach(x => x.classList.toggle('active', x.dataset.type === s.type));
+  document.querySelectorAll('[data-wframe]').forEach(x => x.classList.toggle('active', x.dataset.wframe === (s.frame || 'none')));
+  document.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('active', x.dataset.style === s.style));
+  document.querySelectorAll('[data-wanim]').forEach(x => x.classList.toggle('active', x.dataset.wanim === s.anim));
+  document.querySelectorAll('[data-wtarget]').forEach(x => x.classList.toggle('active', x.dataset.wtarget === s.animTarget));
+  render();
+}
+
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c])).replace(/\n/g, '<br>');
+}
+
+function xmlEsc(v) {
+  return String(v).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&apos;'
+  }[c]));
+}
+
+function normalizeHex(val) {
+  if (!val) return null;
+  let v = val.trim();
+  if (!v.startsWith('#')) v = '#' + v;
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) return v.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+    return ('#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]).toLowerCase();
+  }
+  return null;
+}
+
+function getWidgetSizePx(sizeKey = s.size) {
+  if (sizeKey === 'small') return { w: 158, h: 158 };
+  if (sizeKey === 'large') return { w: 338, h: 354 };
+  return { w: 338, h: 158 };
+}
+
+function getCoverFitDimensions(natW, natH, boxW, boxH) {
+  if (!natW || !natH) return { w: boxW, h: boxH };
+  const imgRatio = natW / natH;
+  const boxRatio = boxW / boxH;
+  if (imgRatio > boxRatio) {
+    return { w: Math.ceil(boxH * imgRatio), h: boxH };
+  }
+  return { w: boxW, h: Math.ceil(boxW / imgRatio) };
+}
+
+function getSlideTransformCss(slide) {
+  if (!slide) return 'translate(-50%, -50%) translate(0px, 0px) scale(1) rotate(0deg)';
+  const scale = (slide.scale || 100) / 100;
+  return `translate(-50%, -50%) translate(${slide.x || 0}px, ${slide.y || 0}px) scale(${scale}) rotate(${slide.rotate || 0}deg)`;
+}
+
+function makeWidget(stateObj = s, interactive = true) {
+  let el = document.createElement('div');
+  const frameKey = stateObj.frame || 'none';
+  el.className = 'widget ' + stateObj.size + (frameKey !== 'none' ? ` wframe-${frameKey}` : '');
+  el.style.background = stateObj.bg;
+  el.style.color = stateObj.ink;
+  el.style.fontFamily = stateObj.font;
+
+  const slide = getCurrentSlide(stateObj);
+  const currentAnim = (slide && slide.anim !== undefined) ? slide.anim : stateObj.anim;
+  const currentGlow = (slide && slide.glowColor) ? slide.glowColor : (stateObj.glowColor || '#ff96c3');
+  el.style.setProperty('--glow-color', currentGlow);
+
+  const animClass = currentAnim !== 'none' ? `anim-${currentAnim}` : '';
+  const animateMedia = animClass && (stateObj.animTarget === 'media' || stateObj.animTarget === 'both');
+  const animateText = animClass && (stateObj.animTarget === 'text' || stateObj.animTarget === 'both');
+
+  let src = slide ? (slide.cutout || slide.photo) : null;
+  if (src && slide) {
+    let mediaWrap = document.createElement('div');
+    mediaWrap.className = 'widget-media-wrap draggable';
+
+    let animWrap = document.createElement('div');
+    animWrap.className = 'widget-photo-anim' + (animateMedia ? ' ' + animClass : '');
+
+    let im = document.createElement('img');
+    im.src = src;
+    im.draggable = false;
+    const tf = getSlideTransformCss(slide);
+    im.style.cssText = `position:absolute;left:50%;top:50%;transform:${tf};-webkit-transform:${tf};transform-origin:center center;max-width:none;max-height:none;`;
+
+    if (slide.cutout) {
+      im.className = 'cutout';
+      im.style.maxWidth = '82%';
+      im.style.maxHeight = '90%';
+      im.style.objectFit = 'contain';
+      if (stateObj.style === 'sticker') {
+        im.style.padding = '4px';
+        im.style.border = '4px solid white';
+        im.style.borderRadius = '18px';
+      }
+    } else {
+      if (stateObj.style === 'contain') {
+        im.className = 'photo contain-mode';
+        im.style.maxWidth = '92%';
+        im.style.maxHeight = '92%';
+        im.style.objectFit = 'contain';
+      } else if (stateObj.style === 'sticker') {
+        im.className = 'photo sticker-photo';
+        im.style.maxWidth = '86%';
+        im.style.maxHeight = '86%';
+        im.style.objectFit = 'contain';
+      } else {
+        im.className = 'photo';
+        const box = getWidgetSizePx(stateObj.size);
+        const fit = getCoverFitDimensions(slide.naturalW, slide.naturalH, box.w, box.h);
+        im.style.width = fit.w + 'px';
+        im.style.height = fit.h + 'px';
+      }
+    }
+    animWrap.append(im);
+    mediaWrap.append(animWrap);
+    el.append(mediaWrap);
+  }
+
+  if (frameKey !== 'none') {
+    const frameOv = document.createElement('div');
+    frameOv.className = 'widget-frame-overlay';
+    el.append(frameOv);
+    if (frameKey === 'ribbon') {
+      const ribbonWrap = document.createElement('div');
+      ribbonWrap.innerHTML = `<svg class="widget-ribbon-svg" viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M56 26 C35 6, 12 10, 16 28 C19 42, 42 36, 56 28 Z" fill="#e58ba5" stroke="#fff" stroke-width="2.5"/>
+        <path d="M64 26 C85 6, 108 10, 104 28 C101 42, 78 36, 64 28 Z" fill="#e58ba5" stroke="#fff" stroke-width="2.5"/>
+        <path d="M52 30 L34 50 L45 48 L56 33 Z" fill="#d16d8a"/>
+        <path d="M68 30 L86 50 L75 48 L64 33 Z" fill="#d16d8a"/>
+        <rect x="51" y="19" width="18" height="16" rx="7" fill="#c66480" stroke="#fff" stroke-width="2.5"/>
+      </svg>`;
+      el.append(ribbonWrap.firstElementChild);
+    }
+  }
+
+  if (stateObj.showText) {
+    let c = document.createElement('div');
+    c.className = 'widget-content' + (animateText ? ' ' + animClass : '');
+    let d = new Date();
+    let date = d.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    }).toUpperCase();
+    let time = d.toLocaleTimeString('ja-JP', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    const mColor = stateObj.mainColor || stateObj.ink;
+    const mSize = stateObj.mainSize || 21;
+    const sColor = stateObj.subColor || stateObj.ink;
+    const sSize = stateObj.subSize || 11;
+    const tx = stateObj.textX || 0;
+    const ty = stateObj.textY || 0;
+    const tStyle = `transform:translate(${tx}px, ${ty}px)`;
+
+    if (stateObj.type === 'clock') {
+      c.classList.add('center');
+      const clockBigSize = Math.round(mSize * 2.1);
+      c.innerHTML = `<div class="widget-text-box draggable-text" style="${tStyle}">` + [
+        `<div class="mini" style="color:${sColor};font-size:${sSize}px">${stateObj.subText ? esc(stateObj.subText) : 'LOCAL TIME'}</div>`,
+        `<div class="big" style="color:${mColor};font-size:${clockBigSize}px">${time}</div>`,
+        `<div class="date" style="color:${sColor};font-size:${sSize}px">${date}</div>`
+      ].join('') + `</div>`;
+    } else if (stateObj.type === 'date') {
+      c.classList.add('center');
+      const dateBigSize = Math.round(mSize * 2.2);
+      c.innerHTML = `<div class="widget-text-box draggable-text" style="${tStyle}">` + [
+        `<div class="date" style="color:${sColor};font-size:${sSize}px">${d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()}</div>`,
+        `<div class="big" style="color:${mColor};font-size:${dateBigSize}px;margin:2px 0">${d.getDate()}</div>`,
+        `<div class="date" style="color:${sColor};font-size:${sSize}px">${d.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}</div>`
+      ].join('') + `</div>`;
+    } else if (stateObj.type === 'quote') {
+      c.classList.add('center');
+      c.innerHTML = `<div class="widget-text-box draggable-text" style="${tStyle}">` + [
+        stateObj.text ? `<div class="quote" style="color:${mColor};font-size:${mSize}px">${esc(stateObj.text)}</div>` : '',
+        stateObj.subText ? `<div class="mini" style="color:${sColor};font-size:${sSize}px">${esc(stateObj.subText)}</div>` : ''
+      ].join('') + `</div>`;
+    } else if (stateObj.type === 'minimal') {
+      c.classList.add('center');
+      c.innerHTML = `<div class="widget-text-box draggable-text" style="${tStyle}">` + [
+        `<div class="quote" style="color:${mColor};font-size:${mSize}px">${esc(stateObj.text || date)}</div>`,
+        stateObj.subText ? `<div class="mini" style="color:${sColor};font-size:${sSize}px">${esc(stateObj.subText)}</div>` : '',
+        `<div class="mini" style="color:${sColor}">✦</div>`
+      ].join('') + `</div>`;
+    } else {
+      c.innerHTML = [
+        `<div></div>`,
+        `<div class="widget-text-box draggable-text" style="${tStyle}">`,
+        stateObj.text ? `<div class="quote" style="color:${mColor};font-size:${mSize}px">${esc(stateObj.text)}</div>` : '',
+        stateObj.subText ? `<div class="date" style="color:${sColor};font-size:${sSize}px;margin-top:3px">${esc(stateObj.subText)}</div>` : '',
+        `</div>`,
+        `<div></div>`
+      ].join('');
+    }
+    el.append(c);
+  }
+
+  if (stateObj.slides && stateObj.slides.length > 1) {
+    const dots = document.createElement('div');
+    dots.className = 'widget-dots';
+    stateObj.slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'widget-dot' + (i === stateObj.activeSlideIndex ? ' active' : '');
+      if (interactive) {
+        dot.onclick = e => {
+          e.stopPropagation();
+          stateObj.activeSlideIndex = i;
+          if (stateObj === s) {
+            syncCurrentStateToActiveHomeWidget();
+            render();
+          } else {
+            if (stateObj.id === activeWidgetId) s.activeSlideIndex = i;
+            renderHomeGridAndDock();
+          }
+        };
+      }
+      dots.appendChild(dot);
+    });
+    el.appendChild(dots);
+  }
+  return el;
+}
+
+function updateMediaSlidersUI() {
+  const sl = getCurrentSlide(s);
+  const scale = sl ? sl.scale : 100;
+  const x = sl ? sl.x : 0;
+  const y = sl ? sl.y : 0;
+  const rot = sl ? sl.rotate : 0;
+  $('mediaScale').value = scale;
+  $('mediaScaleVal').textContent = scale + '%';
+  $('mediaX').value = x;
+  $('mediaY').value = y;
+  $('mediaRotate').value = rot;
+}
+
+function renderSlideThumbs() {
+  const bar = $('widgetSlideThumbs');
+  if (!bar) return;
+  if (s.slides.length === 0) {
+    bar.innerHTML = '';
+    $('previewSlideControls').style.display = 'none';
+    return;
+  }
+  bar.innerHTML = s.slides.map((sl, i) => `
+    <div class="slide-thumb-item ${i === s.activeSlideIndex ? 'active' : ''}" data-slide-idx="${i}">
+      <img src="${sl.cutout || sl.photo}" alt="">
+      <button type="button" class="slide-thumb-del" data-del-slide="${i}" title="この写真を削除">✕</button>
+    </div>
+  `).join('');
+  if (s.slides.length > 1) {
+    $('previewSlideControls').style.display = 'flex';
+    $('slideCounterText').textContent = `${s.activeSlideIndex + 1} / ${s.slides.length}`;
+  } else {
+    $('previewSlideControls').style.display = 'none';
+  }
+}
+
+function renderCreateWidgetListBar() {
+  const bar = $('createWidgetListBar');
+  if (!bar) return;
+  const sizeNames = { small: '小', medium: '中', large: '大' };
+  bar.innerHTML = homeWidgets.map((w, idx) => `
+    <div class="widget-chip ${w.id === activeWidgetId ? 'active' : ''}" data-cselect-w="${w.id}">
+      <span>🧩 ウィジェット${idx + 1} (${sizeNames[w.size] || '中'})</span>
+      ${homeWidgets.length > 1 ? `<button type="button" class="icon-sel-dl" data-cdel-w="${w.id}" style="padding:2px 6px;color:#b84a5a">✕</button>` : ''}
+    </div>
+  `).join('');
+}
+
+$('createWidgetListBar').onclick = e => {
+  const delBtn = e.target.closest('[data-cdel-w]');
+  if (delBtn) {
+    e.stopPropagation();
+    const targetId = delBtn.dataset.cdelW;
+    homeWidgets = homeWidgets.filter(w => w.id !== targetId);
+    if (activeWidgetId === targetId && homeWidgets.length > 0) {
+      loadHomeWidgetIntoEditor(homeWidgets[0].id);
+    }
+    render();
+    showToast('🗑️ ウィジェットを削除しました');
+    return;
+  }
+  const chip = e.target.closest('[data-cselect-w]');
+  if (chip) {
+    syncCurrentStateToActiveHomeWidget();
+    loadHomeWidgetIntoEditor(chip.dataset.cselectW);
+    showToast('✏️ 選択したウィジェットを読み込みました');
+  }
+};
+
+function render() {
+  syncCurrentStateToActiveHomeWidget();
+  renderCreateWidgetListBar();
+  let p = makeWidget(s, true);
+  $('widgetPreview').replaceWith(p);
+  p.id = 'widgetPreview';
+  $('bgColor').value = s.bg;
+  if (document.activeElement !== $('bgColorHex')) $('bgColorHex').value = s.bg.toUpperCase();
+  $('inkColor').value = s.ink;
+  if (document.activeElement !== $('inkColorHex')) $('inkColorHex').value = s.ink.toUpperCase();
+  if (document.activeElement !== $('mainTextColor')) $('mainTextColor').value = s.mainColor || s.ink;
+  if (document.activeElement !== $('mainTextSize')) $('mainTextSize').value = s.mainSize || 21;
+  $('mainTextSizeVal').textContent = s.mainSize || 21;
+  if (document.activeElement !== $('subTextColor')) $('subTextColor').value = s.subColor || s.ink;
+  if (document.activeElement !== $('subTextSize')) $('subTextSize').value = s.subSize || 11;
+  $('subTextSizeVal').textContent = s.subSize || 11;
+  if (document.activeElement !== $('textX')) $('textX').value = s.textX || 0;
+  if (document.activeElement !== $('textY')) $('textY').value = s.textY || 0;
+
+  const curSlide = getCurrentSlide(s);
+  const activeAnim = (curSlide && curSlide.anim !== undefined) ? curSlide.anim : s.anim;
+  const activeGlow = (curSlide && curSlide.glowColor) ? curSlide.glowColor : (s.glowColor || '#ff96c3');
+  document.querySelectorAll('[data-wanim]').forEach(x => x.classList.toggle('active', x.dataset.wanim === activeAnim));
+  $('glowColorControls').style.display = activeAnim === 'sparkle' ? 'flex' : 'none';
+  $('glowColorInput').value = activeGlow;
+  $('applyAnimAllSlidesBtn').style.display = s.slides.length > 1 ? 'inline-flex' : 'none';
+
+  $('toggleTextBtn').classList.toggle('active', s.showText);
+  $('toggleTextBtn').textContent = s.showText ? '📝 文字を表示（ON）' : '🚫 文字なし（OFF）';
+  $('toggleAutoSlideBtn').classList.toggle('active', s.autoSlide);
+  $('toggleAutoSlideBtn').textContent = s.autoSlide ? '🎞️ 自動スライド：ON' : '🎞️ 自動スライド：OFF';
+  $('textInputsWrap').style.display = s.showText ? 'block' : 'none';
+  renderSlideThumbs();
+  updateMediaSlidersUI();
+}
+
+setInterval(() => {
+  if (s.autoSlide && s.slides.length > 1 && !widgetMediaDrag && !widgetMediaPinch) {
+    s.activeSlideIndex = (s.activeSlideIndex + 1) % s.slides.length;
+    render();
+  }
+  if ($('homePage').classList.contains('active')) {
+    let changed = false;
+    homeWidgets.forEach(w => {
+      if (w.autoSlide && w.slides && w.slides.length > 1) {
+        w.activeSlideIndex = ((w.activeSlideIndex || 0) + 1) % w.slides.length;
+        changed = true;
+      }
+    });
+    if (changed) renderHomeGridAndDock();
+  }
+}, 3000);
+
+function setPage(which) {
+  $('createPage').classList.toggle('active', which === 'create');
+  $('homePage').classList.toggle('active', which === 'home');
+  $('goCreateTop').classList.toggle('active', which === 'create');
+  $('goHomeTop').classList.toggle('active', which === 'home');
+  if ($('goCreateBottom')) $('goCreateBottom').classList.toggle('active', which === 'create');
+  if ($('goHomeBottom')) $('goHomeBottom').classList.toggle('active', which === 'home');
+  if (which === 'home') renderHome();
+  else render();
+  window.scrollTo(0, 0);
+}
+
+/* =========================================
+   STEP 1 イベントハンドラ
+========================================= */
+$('toggleHowto1').onclick = e => {
+  e.preventDefault();
+  const hidden = $('howtoContent1').classList.toggle('hidden');
+  $('howtoArrow1').textContent = hidden ? '▼' : '▲';
+};
+$('toggleHowto2').onclick = e => {
+  e.preventDefault();
+  const hidden = $('howtoContent2').classList.toggle('hidden');
+  $('howtoArrow2').textContent = hidden ? '▼' : '▲';
+};
+
+function switchHomeMobileTab(target) {
+  document.querySelectorAll('#homeMobileTabs .mobile-subtab').forEach(b => b.classList.toggle('active', b.dataset.htab === target));
+  document.querySelectorAll('[data-hpane]').forEach(p => p.classList.toggle('mobile-active', p.dataset.hpane === target));
+  if (target === 'preview') {
+    requestAnimationFrame(() => renderHome());
+  }
+}
+
+$('createMobileTabs').onclick = e => {
+  const btn = e.target.closest('[data-ctab]');
+  if (!btn) return;
+  const target = btn.dataset.ctab;
+  document.querySelectorAll('#createMobileTabs .mobile-subtab').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('[data-cpane]').forEach(p => p.classList.toggle('mobile-active', p.dataset.cpane === target));
+};
+$('homeMobileTabs').onclick = e => {
+  const btn = e.target.closest('[data-htab]');
+  if (!btn) return;
+  switchHomeMobileTab(btn.dataset.htab);
+};
+$('toggleCreatePreviewBtn').onclick = e => {
+  e.preventDefault();
+  const aside = $('createPreviewAside');
+  const collapsed = aside.classList.toggle('collapsed');
+  $('toggleCreatePreviewBtn').textContent = collapsed ? '▼ プレビュー表示' : '▲ たたむ';
+};
+
+$('palettes').innerHTML = palettes.map((p, i) => `
+  <button type="button" class="pill" data-p="${i}">
+    <div class="swatch" style="background:${p[1]}"></div>
+    <span>${p[0]}</span>
+  </button>`).join('');
+$('palettes').onclick = e => {
+  let b = e.target.closest('[data-p]');
+  if (!b) return;
+  let p = palettes[+b.dataset.p];
+  s.bg = p[1];
+  s.ink = p[2];
+  s.mainColor = p[2];
+  s.subColor = p[2];
+  render();
+};
+$('sizes').onclick = e => {
+  let b = e.target.closest('[data-size]');
+  if (!b) return;
+  s.size = b.dataset.size;
+  document.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+};
+$('types').onclick = e => {
+  let b = e.target.closest('[data-type]');
+  if (!b) return;
+  s.type = b.dataset.type;
+  document.querySelectorAll('[data-type]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+};
+$('widgetFrames').onclick = e => {
+  let b = e.target.closest('[data-wframe]');
+  if (!b) return;
+  s.frame = b.dataset.wframe;
+  document.querySelectorAll('[data-wframe]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+};
+$('photoStyles').onclick = e => {
+  let b = e.target.closest('[data-style]');
+  if (!b) return;
+  s.style = b.dataset.style;
+  document.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+};
+$('widgetAnims').onclick = e => {
+  let b = e.target.closest('[data-wanim]');
+  if (!b) return;
+  const val = b.dataset.wanim;
+  s.anim = val;
+  const sl = getCurrentSlide(s);
+  if (sl) sl.anim = val;
+  render();
+};
+$('glowColorInput').oninput = e => {
+  s.glowColor = e.target.value;
+  const sl = getCurrentSlide(s);
+  if (sl) sl.glowColor = e.target.value;
+  render();
+};
+$('glowColorControls').onclick = e => {
+  const btn = e.target.closest('[data-gcol]');
+  if (!btn) return;
+  s.glowColor = btn.dataset.gcol;
+  const sl = getCurrentSlide(s);
+  if (sl) sl.glowColor = btn.dataset.gcol;
+  render();
+};
+$('applyAnimAllSlidesBtn').onclick = () => {
+  const curSl = getCurrentSlide(s);
+  const targetAnim = (curSl && curSl.anim !== undefined) ? curSl.anim : s.anim;
+  const targetGlow = (curSl && curSl.glowColor) ? curSl.glowColor : s.glowColor;
+  s.anim = targetAnim;
+  s.glowColor = targetGlow;
+  s.slides.forEach(sl => {
+    sl.anim = targetAnim;
+    sl.glowColor = targetGlow;
+  });
+  render();
+  showToast('✨ すべての写真に同じアニメーションを適用しました！');
+};
+$('widgetAnimTargets').onclick = e => {
+  let b = e.target.closest('[data-wtarget]');
+  if (!b) return;
+  s.animTarget = b.dataset.wtarget;
+  document.querySelectorAll('[data-wtarget]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+};
+$('toggleTextBtn').onclick = () => {
+  s.showText = !s.showText;
+  render();
+};
+$('clearTextBtn').onclick = () => {
+  s.text = '';
+  s.subText = '';
+  $('customText').value = '';
+  $('customSubText').value = '';
+  render();
+  showToast('🧹 文字をクリアしました');
+};
+$('customSubText').oninput = e => {
+  s.subText = e.target.value;
+  render();
+};
+$('customText').oninput = e => {
+  s.text = e.target.value;
+  render();
+};
+
+function updateMainTextColor(val) {
+  s.mainColor = val;
+  $('mainTextColor').value = val;
+  const wp = $('widgetPreview');
+  if (wp) wp.querySelectorAll('.quote, .big').forEach(el => el.style.color = val);
+  syncCurrentStateToActiveHomeWidget();
+}
+function updateMainTextSize(val) {
+  const num = Math.max(12, Math.min(42, +val));
+  s.mainSize = num;
+  $('mainTextSize').value = num;
+  $('mainTextSizeVal').textContent = num;
+  const wp = $('widgetPreview');
+  if (wp) {
+    wp.querySelectorAll('.quote').forEach(el => el.style.fontSize = num + 'px');
+    wp.querySelectorAll('.big').forEach(el => {
+      const mult = s.type === 'date' ? 2.2 : 2.1;
+      el.style.fontSize = Math.round(num * mult) + 'px';
+    });
+  }
+  syncCurrentStateToActiveHomeWidget();
+}
+function updateSubTextColor(val) {
+  s.subColor = val;
+  $('subTextColor').value = val;
+  const wp = $('widgetPreview');
+  if (wp) wp.querySelectorAll('.mini, .date').forEach(el => el.style.color = val);
+  syncCurrentStateToActiveHomeWidget();
+}
+function updateSubTextSize(val) {
+  const num = Math.max(9, Math.min(28, +val));
+  s.subSize = num;
+  $('subTextSize').value = num;
+  $('subTextSizeVal').textContent = num;
+  const wp = $('widgetPreview');
+  if (wp) wp.querySelectorAll('.mini, .date').forEach(el => el.style.fontSize = num + 'px');
+  syncCurrentStateToActiveHomeWidget();
+}
+
+$('mainTextColor').addEventListener('input', e => updateMainTextColor(e.target.value));
+$('mainTextSize').addEventListener('input', e => updateMainTextSize(e.target.value));
+$('mainSizeDown').onclick = () => updateMainTextSize((s.mainSize || 21) - 1);
+$('mainSizeUp').onclick = () => updateMainTextSize((s.mainSize || 21) + 1);
+$('subTextColor').addEventListener('input', e => updateSubTextColor(e.target.value));
+$('subTextSize').addEventListener('input', e => updateSubTextSize(e.target.value));
+$('subSizeDown').onclick = () => updateSubTextSize((s.subSize || 11) - 1);
+$('subSizeUp').onclick = () => updateSubTextSize((s.subSize || 11) + 1);
+document.querySelectorAll('[data-mcol]').forEach(btn => {
+  btn.onclick = () => updateMainTextColor(btn.dataset.mcol);
+});
+document.querySelectorAll('[data-scol]').forEach(btn => {
+  btn.onclick = () => updateSubTextColor(btn.dataset.scol);
+});
+$('textX').oninput = e => {
+  s.textX = +e.target.value;
+  const tBox = $('widgetPreview') ? $('widgetPreview').querySelector('.widget-text-box') : null;
+  if (tBox) tBox.style.transform = `translate(${s.textX}px, ${s.textY || 0}px)`;
+  syncCurrentStateToActiveHomeWidget();
+};
+$('textY').oninput = e => {
+  s.textY = +e.target.value;
+  const tBox = $('widgetPreview') ? $('widgetPreview').querySelector('.widget-text-box') : null;
+  if (tBox) tBox.style.transform = `translate(${s.textX || 0}px, ${s.textY}px)`;
+  syncCurrentStateToActiveHomeWidget();
+};
+$('resetTextPosBtn').onclick = () => {
+  s.textX = 0;
+  s.textY = 0;
+  render();
+  showToast('🔄 文字の位置をリセットしました');
+};
+$('fontSelect').onchange = e => {
+  s.font = e.target.value;
+  render();
+};
+$('bgColor').oninput = e => {
+  s.bg = e.target.value;
+  render();
+};
+$('bgColorHex').oninput = e => {
+  const hex = normalizeHex(e.target.value);
+  if (!hex) return;
+  s.bg = hex;
+  render();
+};
+$('bgColorHex').onblur = () => {
+  $('bgColorHex').value = s.bg.toUpperCase();
+};
+$('inkColor').oninput = e => {
+  s.ink = e.target.value;
+  s.mainColor = e.target.value;
+  s.subColor = e.target.value;
+  render();
+};
+$('inkColorHex').oninput = e => {
+  const hex = normalizeHex(e.target.value);
+  if (!hex) return;
+  s.ink = hex;
+  s.mainColor = hex;
+  s.subColor = hex;
+  render();
+};
+$('inkColorHex').onblur = () => {
+  $('inkColorHex').value = s.ink.toUpperCase();
+};
+
+$('photoInput').onchange = async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  $('photoStatus').textContent = '📷 写真を読み込み中...';
+  for (let idx = 0; idx < files.length; idx++) {
+    try {
+      const dataUrl = await readFileAsDataURL(files[idx], 1400);
+      const slideObj = {
+        id: 'sl_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        photo: dataUrl,
+        cutout: null,
+        naturalW: 0,
+        naturalH: 0,
+        scale: 100,
+        x: 0,
+        y: 0,
+        rotate: 0,
+        anim: s.anim || 'none',
+        glowColor: s.glowColor || '#ff96c3'
+      };
+      const probe = new Image();
+      probe.onload = () => {
+        slideObj.naturalW = probe.naturalWidth;
+        slideObj.naturalH = probe.naturalHeight;
+        render();
+      };
+      probe.src = dataUrl;
+      s.slides.push(slideObj);
+    } catch (err) {}
+  }
+  s.activeSlideIndex = s.slides.length - 1;
+  $('photoStatus').textContent = `✨ ${files.length}枚の写真を追加しました！（合計${s.slides.length}枚・サムネイルや「◀ 前 / 次 ▶」で切替OK）`;
+  showToast(`📷 ${files.length}枚の写真を追加しました（合計${s.slides.length}枚）！`);
+  render();
+  setTimeout(() => { e.target.value = ''; }, 100);
+};
+
+$('widgetSlideThumbs').onclick = e => {
+  const delBtn = e.target.closest('[data-del-slide]');
+  if (delBtn) {
+    e.stopPropagation();
+    const idx = +delBtn.dataset.delSlide;
+    s.slides.splice(idx, 1);
+    s.activeSlideIndex = Math.max(0, Math.min(s.slides.length - 1, s.activeSlideIndex));
+    render();
+    showToast('🗑️ 写真を1枚削除しました');
+    return;
+  }
+  const item = e.target.closest('[data-slide-idx]');
+  if (!item) return;
+  s.activeSlideIndex = +item.dataset.slideIdx;
+  render();
+};
+$('prevSlideBtn').onclick = () => {
+  if (s.slides.length <= 1) return;
+  s.activeSlideIndex = (s.activeSlideIndex - 1 + s.slides.length) % s.slides.length;
+  render();
+};
+$('nextSlideBtn').onclick = () => {
+  if (s.slides.length <= 1) return;
+  s.activeSlideIndex = (s.activeSlideIndex + 1) % s.slides.length;
+  render();
+};
+$('toggleAutoSlideBtn').onclick = () => {
+  s.autoSlide = !s.autoSlide;
+  render();
+  showToast(s.autoSlide ? '🎞️ 自動スライドショーをONにしました' : '⏸ 自動スライドショーをOFFにしました');
+};
+$('keepPhoto').onclick = () => {
+  const sl = getCurrentSlide(s);
+  if (!sl) return;
+  sl.cutout = null;
+  $('photoStatus').textContent = '元の写真を使用中です。';
+  render();
+};
+$('clearPhoto').onclick = () => {
+  if (s.slides.length === 0) return;
+  s.slides.splice(s.activeSlideIndex, 1);
+  s.activeSlideIndex = Math.max(0, Math.min(s.slides.length - 1, s.activeSlideIndex));
+  $('photoStatus').textContent = '選択中の写真を削除しました。';
+  render();
+};
+$('removeBg').onclick = async () => {
+  const sl = getCurrentSlide(s);
+  if (!sl || !sl.photo) {
+    $('photoStatus').textContent = '先に写真を選んでね。';
+    showToast('⚠️ 先に写真を選んでください');
+    return;
+  }
+  $('photoStatus').textContent = '✂ 背景を解析中…初回は少し時間がかかります。';
+  try {
+    const { removeBackground } = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+    let blob = await fetch(sl.photo).then(r => r.blob());
+    let out = await removeBackground(blob, {
+      progress: (k, a, b) => {
+        if (b > 0) $('photoStatus').textContent = `✂ 背景透過中 ${Math.round(a / b * 100)}%`;
+      }
+    });
+    sl.cutout = await readFileAsDataURL(out, 1200);
+    $('photoStatus').textContent = '🎉 背景透過が完了しました！';
+    showToast('✨ 背景透過が完了しました！');
+  } catch (err) {
+    $('photoStatus').textContent = '背景透過に失敗しました。';
+    showToast('⚠️ 背景透過に失敗しました');
+  }
+  render();
+};
+
+function applyWidgetMediaLive() {
+  const sl = getCurrentSlide(s);
+  const wp = $('widgetPreview');
+  const imgEl = wp ? wp.querySelector('.widget-media-wrap img') : null;
+  if (imgEl && sl) {
+    const tf = getSlideTransformCss(sl);
+    imgEl.style.transform = tf;
+    imgEl.style.webkitTransform = tf;
+  }
+  syncCurrentStateToActiveHomeWidget();
+  updateMediaSlidersUI();
+  renderHomeGridAndDock();
+}
+
+$('mediaScale').addEventListener('input', e => { const sl = getCurrentSlide(s); if (sl) { sl.scale = +e.target.value; applyWidgetMediaLive(); } });
+$('mediaX').addEventListener('input', e => { const sl = getCurrentSlide(s); if (sl) { sl.x = +e.target.value; applyWidgetMediaLive(); } });
+$('mediaY').addEventListener('input', e => { const sl = getCurrentSlide(s); if (sl) { sl.y = +e.target.value; applyWidgetMediaLive(); } });
+$('mediaRotate').addEventListener('input', e => { const sl = getCurrentSlide(s); if (sl) { sl.rotate = +e.target.value; applyWidgetMediaLive(); } });
+$('mediaZoomOut').onclick = () => { const sl = getCurrentSlide(s); if (sl) { sl.scale = Math.max(30, sl.scale - 10); applyWidgetMediaLive(); } };
+$('mediaZoomIn').onclick = () => { const sl = getCurrentSlide(s); if (sl) { sl.scale = Math.min(250, sl.scale + 10); applyWidgetMediaLive(); } };
+$('resetMediaPos').onclick = () => {
+  const sl = getCurrentSlide(s);
+  if (!sl) return;
+  sl.scale = 100;
+  sl.x = 0;
+  sl.y = 0;
+  sl.rotate = 0;
+  applyWidgetMediaLive();
+  showToast('🔄 写真の位置と大きさをリセットしました');
+};
+
+/* =========================================
+   iPhone Safari対応 プレビューの指操作（移動・拡大縮小・回転）
+========================================= */
+let widgetMediaDrag = null;
+let widgetTextDrag = null;
+let widgetMediaPinch = null;
+const previewBox = $('widgetPreviewArea');
+
+function getPreviewVisualScale() {
+  const wp = $('widgetPreview');
+  if (!wp) return 1;
+  const rect = wp.getBoundingClientRect();
+  const baseW = wp.offsetWidth || 338;
+  const ratio = rect.width / baseW;
+  return ratio > 0.1 ? ratio : 1;
+}
+
+function startPreviewDrag(clientX, clientY, target) {
+  if (target && (target.closest('.widget-dot') || target.closest('.widget-dots'))) return false;
+  const vScale = getPreviewVisualScale();
+  const textEl = target ? target.closest('.draggable-text') : null;
+  if (textEl && textEl.textContent.trim() !== '') {
+    widgetTextDrag = {
+      startX: clientX,
+      startY: clientY,
+      origX: s.textX || 0,
+      origY: s.textY || 0,
+      vScale
+    };
+    return true;
+  }
+  const sl = getCurrentSlide(s);
+  if (!sl) return false;
+  widgetMediaDrag = {
+    startX: clientX,
+    startY: clientY,
+    origX: sl.x || 0,
+    origY: sl.y || 0,
+    vScale
+  };
+  return true;
+}
+
+function movePreviewDrag(clientX, clientY) {
+  if (widgetTextDrag) {
+    const dx = (clientX - widgetTextDrag.startX) / widgetTextDrag.vScale;
+    const dy = (clientY - widgetTextDrag.startY) / widgetTextDrag.vScale;
+    s.textX = Math.max(-150, Math.min(150, Math.round(widgetTextDrag.origX + dx)));
+    s.textY = Math.max(-150, Math.min(150, Math.round(widgetTextDrag.origY + dy)));
+    const tBox = $('widgetPreview') ? $('widgetPreview').querySelector('.widget-text-box') : null;
+    if (tBox) tBox.style.transform = `translate(${s.textX}px, ${s.textY}px)`;
+    $('textX').value = s.textX;
+    $('textY').value = s.textY;
+    syncCurrentStateToActiveHomeWidget();
+    return;
+  }
+  const sl = getCurrentSlide(s);
+  if (widgetMediaDrag && !widgetMediaPinch && sl) {
+    const dx = (clientX - widgetMediaDrag.startX) / widgetMediaDrag.vScale;
+    const dy = (clientY - widgetMediaDrag.startY) / widgetMediaDrag.vScale;
+    sl.x = Math.max(-180, Math.min(180, Math.round(widgetMediaDrag.origX + dx)));
+    sl.y = Math.max(-180, Math.min(180, Math.round(widgetMediaDrag.origY + dy)));
+    applyWidgetMediaLive();
+  }
+}
+
+previewBox.addEventListener('touchstart', e => {
+  if (e.target.closest('.widget-dot') || e.target.closest('.widget-dots')) return;
+  const sl = getCurrentSlide(s);
+  if (e.touches.length === 2 && sl) {
+    if (e.cancelable) e.preventDefault();
+    widgetMediaDrag = null;
+    widgetTextDrag = null;
+    const t1 = e.touches[0], t2 = e.touches[1];
+    widgetMediaPinch = {
+      startDist: Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY)),
+      startAngle: Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI,
+      startMidX: (t1.clientX + t2.clientX) / 2,
+      startMidY: (t1.clientY + t2.clientY) / 2,
+      origScale: sl.scale || 100,
+      origRotate: sl.rotate || 0,
+      origX: sl.x || 0,
+      origY: sl.y || 0,
+      vScale: getPreviewVisualScale()
+    };
+  } else if (e.touches.length === 1) {
+    const t = e.touches[0];
+    if (startPreviewDrag(t.clientX, t.clientY, e.target)) {
+      if (e.cancelable) e.preventDefault();
+    }
+  }
+}, { passive: false });
+
+previewBox.addEventListener('touchmove', e => {
+  const sl = getCurrentSlide(s);
+  if (widgetMediaPinch && e.touches.length === 2 && sl) {
+    if (e.cancelable) e.preventDefault();
+    const t1 = e.touches[0], t2 = e.touches[1];
+    const curDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    const curAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI;
+    const curMidX = (t1.clientX + t2.clientX) / 2;
+    const curMidY = (t1.clientY + t2.clientY) / 2;
+    sl.scale = Math.max(30, Math.min(250, Math.round(widgetMediaPinch.origScale * (curDist / widgetMediaPinch.startDist))));
+    let deg = Math.round(widgetMediaPinch.origRotate + (curAngle - widgetMediaPinch.startAngle));
+    while (deg > 180) deg -= 360;
+    while (deg < -180) deg += 360;
+    sl.rotate = deg;
+    const dx = (curMidX - widgetMediaPinch.startMidX) / widgetMediaPinch.vScale;
+    const dy = (curMidY - widgetMediaPinch.startMidY) / widgetMediaPinch.vScale;
+    sl.x = Math.max(-180, Math.min(180, Math.round(widgetMediaPinch.origX + dx)));
+    sl.y = Math.max(-180, Math.min(180, Math.round(widgetMediaPinch.origY + dy)));
+    applyWidgetMediaLive();
+  } else if (e.touches.length === 1 && (widgetMediaDrag || widgetTextDrag)) {
+    if (e.cancelable) e.preventDefault();
+    const t = e.touches[0];
+    movePreviewDrag(t.clientX, t.clientY);
+  }
+}, { passive: false });
+
+previewBox.addEventListener('touchend', e => {
+  if (e.touches.length < 2) widgetMediaPinch = null;
+  if (e.touches.length === 0) {
+    widgetMediaDrag = null;
+    widgetTextDrag = null;
+  } else if (e.touches.length === 1) {
+    const t = e.touches[0];
+    startPreviewDrag(t.clientX, t.clientY, null);
+  }
+});
+previewBox.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+previewBox.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+previewBox.addEventListener('mousedown', e => {
+  if (startPreviewDrag(e.clientX, e.clientY, e.target)) e.preventDefault();
+});
+previewBox.addEventListener('wheel', e => {
+  const sl = getCurrentSlide(s);
+  if (!sl) return;
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 6 : -6;
+  sl.scale = Math.max(30, Math.min(250, sl.scale + delta));
+  applyWidgetMediaLive();
+}, { passive: false });
+window.addEventListener('mousemove', e => {
+  if (widgetMediaDrag || widgetTextDrag) movePreviewDrag(e.clientX, e.clientY);
+});
+window.addEventListener('mouseup', () => {
+  widgetMediaDrag = null;
+  widgetTextDrag = null;
+});
+
+function createNewHomeWidgetFromCurrent() {
+  const newId = 'w_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const wObj = {
+    id: newId,
+    row: 0,
+    col: 0,
+    ...cloneWidgetConfig(s)
+  };
+  const span = getWidgetSpan(wObj.size);
+  let placed = false;
+  for (let r = 0; r <= GRID_ROWS - span.rows && !placed; r++) {
+    for (let c = 0; c <= GRID_COLS - span.cols && !placed; c++) {
+      let conflict = false;
+      for (let rr = r; rr < r + span.rows; rr++) {
+        for (let cc = c; cc < c + span.cols; cc++) {
+          if (getWidgetCoveringCell(rr, cc)) conflict = true;
+        }
+      }
+      if (!conflict) {
+        wObj.row = r;
+        wObj.col = c;
+        placed = true;
+      }
+    }
+  }
+  homeWidgets.push(wObj);
+  activeWidgetId = newId;
+  clearDisplacedAppIcons();
+  return wObj;
+}
+
+function startNewWidgetCreation() {
+  syncCurrentStateToActiveHomeWidget();
+  s.slides = [];
+  s.activeSlideIndex = 0;
+  s.text = '';
+  s.subText = '';
+  s.textX = 0;
+  s.textY = 0;
+  $('customText').value = '';
+  $('customSubText').value = '';
+  createNewHomeWidgetFromCurrent();
+  render();
+  showToast(`✨ 新しいウィジェット（計${homeWidgets.length}個目）を作成開始しました！`);
+}
+
+$('addAnotherWidgetBtn').onclick = startNewWidgetCreation;
+$('addWidgetTopBarBtn').onclick = startNewWidgetCreation;
+$('toHome').onclick = () => {
+  syncCurrentStateToActiveHomeWidget();
+  setPage('home');
+  showToast('📱 ホーム画面の着せ替え画面へ移動しました！');
+};
+$('goCreateTop').onclick = () => setPage('create');
+$('goHomeTop').onclick = () => setPage('home');
+$('goCreateBottom').onclick = () => setPage('create');
+$('goHomeBottom').onclick = () => setPage('home');
+$('backEdit').onclick = () => setPage('create');
+
+/* =========================================
+   STEP 2: アプリアイコン定義・確実表示SVG生成
+========================================= */
+function getSvgPathsForApp(appId) {
+  const dateNum = new Date().getDate();
+  const map = {
+    line: `<ellipse cx="90" cy="84" rx="46" ry="38" fill="none"/><path d="M74 118 L60 136 L88 122" fill="none"/><circle cx="72" cy="84" r="4"/><circle cx="90" cy="84" r="4"/><circle cx="108" cy="84" r="4"/>`,
+    insta: `<rect x="48" y="48" width="84" height="84" rx="22" fill="none"/><circle cx="90" cy="90" r="20" fill="none"/><circle cx="114" cy="66" r="5"/>`,
+    x: `<path d="M56 54 L124 126 M124 54 L56 126" stroke-width="10" fill="none"/>`,
+    youtube: `<rect x="44" y="58" width="92" height="64" rx="18" fill="none"/><polygon points="78,74 110,90 78,106"/>`,
+    camera: `<rect x="44" y="62" width="92" height="64" rx="14" fill="none"/><path d="M68 62 L76 48 L104 48 L112 62" fill="none"/><circle cx="90" cy="94" r="18" fill="none"/>`,
+    photos: `<ellipse cx="90" cy="62" rx="12" ry="22" fill="none"/><ellipse cx="90" cy="118" rx="12" ry="22" fill="none"/><ellipse cx="62" cy="90" rx="22" ry="12" fill="none"/><ellipse cx="118" cy="90" rx="22" ry="12" fill="none"/>`,
+    music: `<path d="M74 118 L74 58 L118 48 L118 108" fill="none"/><circle cx="62" cy="118" r="12"/><circle cx="106" cy="108" r="12"/>`,
+    calendar: `<rect x="50" y="54" width="80" height="76" rx="14" fill="none"/><line x1="50" y1="78" x2="130" y2="78"/><line x1="70" y1="44" x2="70" y2="64"/><line x1="110" y1="44" x2="110" y2="64"/><text x="90" y="114" font-size="34" font-weight="bold" text-anchor="middle" stroke="none">${dateNum}</text>`,
+    notes: `<rect x="54" y="48" width="72" height="84" rx="12" fill="none"/><line x1="70" y1="74" x2="110" y2="74"/><line x1="70" y1="92" x2="110" y2="92"/><line x1="70" y1="110" x2="96" y2="110"/>`,
+    settings: `<circle cx="90" cy="90" r="18" fill="none"/><circle cx="90" cy="90" r="34" stroke-dasharray="10 12" stroke-width="10" fill="none"/>`,
+    phone: `<path d="M62 56 C54 64, 54 88, 72 108 C90 126, 114 126, 122 118 L110 104 L98 110 C88 104, 76 92, 70 82 L76 70 Z" fill="none"/>`,
+    safari: `<circle cx="90" cy="90" r="40" fill="none"/><polygon points="110,70 96,96 70,110 84,84"/>`,
+    mail: `<rect x="46" y="60" width="88" height="60" rx="12" fill="none"/><polyline points="48,64 90,94 132,64" fill="none"/>`,
+    maps: `<path d="M90 132 C90 132, 120 98, 120 76 A30 30 0 1 0 60 76 C60 98, 90 132, 90 132 Z" fill="none"/><circle cx="90" cy="76" r="10"/>`,
+    clock: `<circle cx="90" cy="90" r="40" fill="none"/><polyline points="90,64 90,90 110,102" fill="none"/>`
+  };
+  return map[appId] || `<circle cx="90" cy="90" r="28" fill="none"/>`;
+}
+
+function getAppSvgDataUrl(appId, strokeColor = '#6e4e58') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180"><g stroke="${strokeColor}" fill="${strokeColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${getSvgPathsForApp(appId)}</g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const presetIconArtworks = [
+  { name: 'リボン', bg: '#ffe6ef', fg: '#d96f90', shape: '<path d="M112 114 C72 64, 30 74, 38 112 C44 142, 86 130, 112 116 Z" fill="#e58ba5"/><path d="M128 114 C168 64, 210 74, 202 112 C196 142, 154 130, 128 116 Z" fill="#e58ba5"/><circle cx="120" cy="116" r="16" fill="#c66480"/>' },
+  { name: 'ハート', bg: '#ffdce8', fg: '#e05a84', shape: '<path d="M120 178 C120 178, 52 132, 52 88 C52 64, 72 48, 92 48 C106 48, 116 56, 120 66 C124 56, 134 48, 148 48 C168 48, 188 64, 188 88 C188 132, 120 178, 120 178 Z" fill="#e86f96"/>' },
+  { name: '蝶々', bg: '#f1e6ff', fg: '#8f6bc9', shape: '<ellipse cx="86" cy="96" rx="34" ry="26" transform="rotate(-25 86 96)" fill="#b99aff"/><ellipse cx="154" cy="96" rx="34" ry="26" transform="rotate(25 154 96)" fill="#b99aff"/><ellipse cx="92" cy="142" rx="24" ry="20" transform="rotate(20 92 142)" fill="#d4bfff"/><ellipse cx="148" cy="142" rx="24" ry="20" transform="rotate(-20 148 142)" fill="#d4bfff"/><rect x="116" y="72" width="8" height="92" rx="4" fill="#6f4ea8"/>' },
+  { name: 'くま', bg: '#f5e8dc', fg: '#8c664d', shape: '<circle cx="76" cy="76" r="22" fill="#b5896b"/><circle cx="164" cy="76" r="22" fill="#b5896b"/><circle cx="120" cy="124" r="54" fill="#c79c7e"/><ellipse cx="120" cy="136" rx="22" ry="16" fill="#f7ebe1"/><circle cx="102" cy="114" r="6" fill="#4a3525"/><circle cx="138" cy="114" r="6" fill="#4a3525"/><circle cx="120" cy="130" r="6" fill="#4a3525"/>' },
+  { name: 'キラ星', bg: '#fff4d9', fg: '#c99738', shape: '<polygon points="120,46 138,98 192,116 138,134 120,186 102,134 48,116 102,98" fill="#f2c45a"/>' },
+  { name: 'お月さま', bg: '#e8e8fa', fg: '#5f63a8', shape: '<path d="M142 54 A66 66 0 1 0 184 154 A54 54 0 1 1 142 54 Z" fill="#898ed6"/>' }
+];
+
+function createPresetIconPng(item) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><rect width="240" height="240" fill="${item.bg}"/><rect x="14" y="14" width="212" height="212" rx="36" fill="none" stroke="${item.fg}" stroke-width="6"/>${item.shape}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const iosApps = [
+  { id: 'line', emoji: '💬', defaultEmoji: '💬', customEmoji: false, label: 'LINE', defaultLabel: 'LINE', url: 'line://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'insta', emoji: '📸', defaultEmoji: '📸', customEmoji: false, label: 'Instagram', defaultLabel: 'Instagram', url: 'instagram://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'x', emoji: '🕊️', defaultEmoji: '🕊️', customEmoji: false, label: 'X', defaultLabel: 'X', url: 'twitter://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'youtube', emoji: '▶️', defaultEmoji: '▶️', customEmoji: false, label: 'YouTube', defaultLabel: 'YouTube', url: 'youtube://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'camera', emoji: '📷', defaultEmoji: '📷', customEmoji: false, label: 'カメラ', defaultLabel: 'カメラ', url: 'camera://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'photos', emoji: '🌷', defaultEmoji: '🌷', customEmoji: false, label: '写真', defaultLabel: '写真', url: 'photos-redirect://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'music', emoji: '🎵', defaultEmoji: '🎵', customEmoji: false, label: 'ミュージック', defaultLabel: 'ミュージック', url: 'music://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'calendar', emoji: '🗓️', defaultEmoji: '🗓️', customEmoji: false, label: 'カレンダー', defaultLabel: 'カレンダー', url: 'calshow://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'notes', emoji: '🎀', defaultEmoji: '🎀', customEmoji: false, label: 'メモ', defaultLabel: 'メモ', url: 'mobilenotes://', checked: false, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'settings', emoji: '⚙️', defaultEmoji: '⚙️', customEmoji: false, label: '設定', defaultLabel: '設定', url: 'App-prefs://', checked: false, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'phone', emoji: '☎️', defaultEmoji: '☎️', customEmoji: false, label: '電話', defaultLabel: '電話', url: 'tel://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'safari', emoji: '🌐', defaultEmoji: '🌐', customEmoji: false, label: 'Safari', defaultLabel: 'Safari', url: 'https://www.google.com', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'mail', emoji: '✉️', defaultEmoji: '✉️', customEmoji: false, label: 'メール', defaultLabel: 'メール', url: 'mailto://', checked: true, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'maps', emoji: '📍', defaultEmoji: '📍', customEmoji: false, label: 'マップ', defaultLabel: 'マップ', url: 'maps://', checked: false, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' },
+  { id: 'clock', emoji: '⏰', defaultEmoji: '⏰', customEmoji: false, label: '時計', defaultLabel: '時計', url: 'clock-alarm://', checked: false, hiddenOnHome: false, customBg: null, customPhoto: null, designStyle: 'flat' }
+];
+
+const themeColors = {
+  pastel: ['#f8dfe8', '#e5e4fa', '#e1f0e5', '#f8edcf'],
+  pink: ['#f6cbdc', '#f4dce9', '#edb8ce', '#f9e8ef'],
+  mono: ['#eeeeee', '#d8d8d8', '#c9c9c9', '#f7f7f7'],
+  brown: ['#ead8c8', '#d8c0ae', '#f0e5d9', '#c6a994']
+};
+const emojiCategories = {
+  sns: ['💬', '📸', '🕊️', '▶️', '📷', '🎵', '☎️', '🌐', '✉️', '📍', '🗓️', '⏰', '⚙️', '🛍️', '🎧', '📱'],
+  cute: ['🧸', '🎀', '🩰', '🍓', '🍰', '🐰', '🐱', '🐶', '💖', '🌸', '🌷', '🦋', '✨', '☁️', '🌙', '🫧'],
+  cafe: ['☕', '🥐', '🥞', '🍩', '🍵', '🪴', '🌿', '🌼', '🌻', '🍋', '🍑', '🧺', '📖', '🕯️', '💌', '🧸'],
+  symbol: ['✦', '✧', '♡', '♥', '☆', '★', '✿', '❀', '♪', '♫', '☺', '☻', '☾', '☀', '☁', '⚡']
+};
+const iconPaletteColors = [
+  '#f8dfe8', '#f6cbdc', '#e5e4fa', '#e1f0e5', '#e7f0f8', '#f8edcf',
+  '#f4e9dc', '#ead8c8', '#d8c0ae', '#ffffff', '#eeeeee', '#2d2a2e'
+];
+
+let editingAppId = null;
+let currentEmojiCat = 'sns';
+
+function getAppBg(app, index) {
+  if (app.customBg) return app.customBg;
+  const colors = themeColors[s.theme];
+  return colors[index % colors.length];
+}
+
+function getStyleCss(app, bg) {
+  if (app.customPhoto) {
+    return `background:transparent;`;
+  }
+  const st = app.designStyle || 'flat';
+  if (st === 'gradient') return `background:linear-gradient(135deg, ${bg}, #ffffff);`;
+  if (st === 'glass') return `background:linear-gradient(160deg, #ffffffcc, ${bg});border:1.5px solid #ffffff;box-shadow:inset 0 2px 6px #ffffffaa, 0 3px 8px #00000014;`;
+  if (st === 'outline') return `background:#ffffff;border:2px solid ${bg === '#ffffff' ? '#805b68' : bg};color:#594b4b;`;
+  if (st === 'sticker') return `background:${bg};border:3px solid #ffffff;box-shadow:0 3px 8px #00000018;`;
+  if (st === 'neon') return `background:#232026;border:1.5px solid ${bg};color:#ffffff;`;
+  return `background:${bg};`;
+}
+
+function renderIconInner(app) {
+  if (app.customPhoto) {
+    return `<img src="${app.customPhoto}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit">`;
+  }
+  if (app.customEmoji && app.emoji) {
+    return `<span style="font-size:24px;line-height:1">${esc(app.emoji)}</span>`;
+  }
+  const isNeon = app.designStyle === 'neon';
+  const strokeCol = isNeon ? '#ffffff' : '#6e4e58';
+  return `<svg viewBox="0 0 180 180" width="100%" height="100%" style="display:block"><g stroke="${strokeCol}" fill="${strokeCol}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${getSvgPathsForApp(app.id)}</g></svg>`;
+}
+
+async function createIconBase64Async(app, bgColor) {
+  const canvas = document.createElement('canvas');
+  const size = 180;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const st = app.designStyle || 'flat';
+
+  if (app.customPhoto) {
+    await new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const sw = img.naturalWidth || img.width;
+        const sh = img.naturalHeight || img.height;
+        const minSide = Math.min(sw, sh);
+        const sx = (sw - minSide) / 2;
+        const sy = (sh - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve();
+      };
+      img.onerror = resolve;
+      img.src = app.customPhoto;
+    });
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  if (st === 'gradient') {
+    const grad = ctx.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, bgColor);
+    grad.addColorStop(1, '#ffffff');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  } else if (st === 'glass') {
+    const grad = ctx.createLinearGradient(0, 0, 0, size);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.45, bgColor);
+    grad.addColorStop(1, bgColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  } else if (st === 'outline') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = (bgColor === '#ffffff' || bgColor === '#fffdfb') ? '#805b68' : bgColor;
+    ctx.lineWidth = 12;
+    ctx.strokeRect(14, 14, size - 28, size - 28);
+  } else if (st === 'neon') {
+    ctx.fillStyle = '#232026';
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(12, 12, size - 24, size - 24);
+  } else {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, size, size);
+    if (st === 'sticker') {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, size - 14, size - 14);
+    }
+  }
+
+  if (app.customEmoji && app.emoji) {
+    ctx.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = st === 'neon' ? '#ffffff' : '#51464a';
+    ctx.fillText(app.emoji, size / 2, size / 2 + 6);
+  } else {
+    const strokeCol = st === 'neon' ? '#ffffff' : '#6e4e58';
+    const svgUrl = getAppSvgDataUrl(app.id, strokeCol);
+    await new Promise(resolve => {
+      const iconImg = new Image();
+      iconImg.onload = () => {
+        ctx.drawImage(iconImg, 0, 0, size, size);
+        resolve();
+      };
+      iconImg.onerror = resolve;
+      iconImg.src = svgUrl;
+    });
+  }
+  return canvas.toDataURL('image/png').split(',')[1];
+}
+
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase();
+  });
+}
+
+async function generateMobileConfig() {
+  const selected = iosApps.filter(a => a.checked);
+  if (selected.length === 0) {
+    $('saveStatus').textContent = '⚠️ 追加するアプリを1つ以上選択してください。';
+    showToast('⚠️ 追加するアプリを選択してください');
+    return;
+  }
+  $('saveStatus').textContent = '✨ プロファイルを生成中...';
+  const payloadParts = [];
+  for (const app of selected) {
+    const colorIndex = iosApps.findIndex(x => x.id === app.id);
+    const bg = getAppBg(app, colorIndex);
+    const iconBase64 = await createIconBase64Async(app, bg);
+    payloadParts.push(`
+      <dict>
+        <key>FullScreen</key>
+        <true/>
+        <key>Icon</key>
+        <data>${iconBase64}</data>
+        <key>IsRemovable</key>
+        <true/>
+        <key>Label</key>
+        <string>${xmlEsc(app.label)}</string>
+        <key>PayloadDescription</key>
+        <string>Web Clip for ${xmlEsc(app.label)}</string>
+        <key>PayloadDisplayName</key>
+        <string>${xmlEsc(app.label)}</string>
+        <key>PayloadIdentifier</key>
+        <string>com.widgetstudio.webclip.${app.id}.${uuid()}</string>
+        <key>PayloadType</key>
+        <string>com.apple.webClip.managed</string>
+        <key>PayloadUUID</key>
+        <string>${uuid()}</string>
+        <key>PayloadVersion</key>
+        <integer>1</integer>
+        <key>Precomposed</key>
+        <true/>
+        <key>URL</key>
+        <string>${xmlEsc(app.url)}</string>
+      </dict>`);
+  }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>${payloadParts.join('')}
+  </array>
+  <key>PayloadDescription</key>
+  <string>Widget &amp; Home Studio で作成したカスタムアプリアイコンセットです。</string>
+  <key>PayloadDisplayName</key>
+  <string>Home Studio アイコンセット (${selected.length}個)</string>
+  <key>PayloadIdentifier</key>
+  <string>com.widgetstudio.profile.${uuid()}</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>${uuid()}</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>`;
+  const blob = new Blob([xml], { type: 'application/x-apple-aspen-config' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'home-studio-icons.mobileconfig';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $('saveStatus').textContent = `🎉 ${selected.length}個のアイコン入りプロファイルを生成しました！iPhoneの「設定」からインストールできます。`;
+  showToast(`✦ ${selected.length}個のアイコンプロファイルを生成しました！`);
+}
+
+function applyIconPhotoToApp(app, imageUrl) {
+  app.customPhoto = imageUrl;
+  app.checked = true;
+  app.hiddenOnHome = false;
+  const isPlaced = homeLayout.slots.includes(app.id) || homeLayout.dock.includes(app.id);
+  if (!isPlaced) {
+    const emptyIdx = homeLayout.slots.findIndex((val, i) => !val && !getWidgetCoveringCell(Math.floor(i / GRID_COLS), i % GRID_COLS));
+    if (emptyIdx >= 0) {
+      homeLayout.slots[emptyIdx] = app.id;
+    }
+  }
+  renderHome();
+  openIconEditor(app.id);
+}
+
+function openIconEditor(appId) {
+  editingAppId = appId;
+  const idx = iosApps.findIndex(x => x.id === appId);
+  const app = iosApps[idx];
+  if (!app) return;
+  const bg = getAppBg(app, idx);
+  $('iconEditor').classList.add('active');
+  $('editTargetTitle').textContent = app.defaultLabel;
+  $('editIconLabel').value = app.label;
+  $('editIconEmoji').value = app.emoji;
+  $('editIconBg').value = bg;
+  if (document.activeElement !== $('editIconBgHex')) $('editIconBgHex').value = bg.toUpperCase();
+  $('toggleIconHiddenBtn').textContent = app.hiddenOnHome ? '👁️ ホーム画面に再表示する' : '🙈 ホーム画面で非表示にする';
+  document.querySelectorAll('#iconDesignStyles .style-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.istyle === (app.designStyle || 'flat'));
+  });
+  const live = $('editLivePreview');
+  live.setAttribute('style', getStyleCss(app, bg));
+  live.innerHTML = renderIconInner(app);
+
+  if ($('presetIconImagesGrid')) {
+    $('presetIconImagesGrid').innerHTML = presetIconArtworks.map((item, i) => `
+      <button type="button" class="emoji-cand" data-picon="${i}" title="${item.name}" style="background:${item.bg};padding:3px">
+        <img src="${createPresetIconPng(item)}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:6px">
+      </button>
+    `).join('');
+  }
+
+  $('emojiCandidates').innerHTML = emojiCategories[currentEmojiCat].map(em => `
+    <button type="button" class="emoji-cand ${app.customEmoji && app.emoji === em && !app.customPhoto ? 'active' : ''}" data-em="${em}">${em}</button>
+  `).join('');
+  $('iconColorDots').innerHTML = iconPaletteColors.map(c => `
+    <button type="button" class="color-dot" data-cdot="${c}" style="background:${c}"></button>
+  `).join('');
+}
+
+function renderIconSelectGrid() {
+  $('iconSelectGrid').innerHTML = iosApps.map((a, i) => {
+    const bg = getAppBg(a, i);
+    const styleCss = getStyleCss(a, bg);
+    return `
+      <div class="icon-sel-card ${a.checked ? 'checked' : ''} ${a.hiddenOnHome ? 'is-hidden-app' : ''}" data-id="${a.id}">
+        <div class="icon-sel-preview" style="${styleCss}">${renderIconInner(a)}</div>
+        <div class="icon-sel-info">
+          <div class="icon-sel-name">${esc(a.label)}</div>
+          <div class="icon-sel-sub">${a.hiddenOnHome ? '🙈 非表示中' : (a.checked ? '✓ 一括対象' : '対象外')}</div>
+        </div>
+        <div class="icon-sel-btns">
+          <button type="button" class="icon-sel-dl" data-edit="${a.id}">編集</button>
+          <button type="button" class="icon-sel-dl" data-dl="${a.id}">PNG</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+$('iconSelectGrid').onclick = async e => {
+  const editBtn = e.target.closest('[data-edit]');
+  if (editBtn) {
+    e.stopPropagation();
+    openIconEditor(editBtn.dataset.edit);
+    $('iconEditor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  const dlBtn = e.target.closest('[data-dl]');
+  if (dlBtn) {
+    e.stopPropagation();
+    const idx = iosApps.findIndex(x => x.id === dlBtn.dataset.dl);
+    const app = iosApps[idx];
+    const bg = getAppBg(app, idx);
+    const b64 = await createIconBase64Async(app, bg);
+    const dataUrl = 'data:image/png;base64,' + b64;
+    triggerSaveImage(dataUrl, 'icon-' + (app.label || app.id) + '.png', `🎀 「${app.label}」アイコン`);
+    return;
+  }
+  const card = e.target.closest('[data-id]');
+  if (!card) return;
+  const app = iosApps.find(x => x.id === card.dataset.id);
+  if (app) {
+    app.checked = !app.checked;
+    renderIconSelectGrid();
+  }
+};
+
+$('closeIconEditor').onclick = () => {
+  editingAppId = null;
+  $('iconEditor').classList.remove('active');
+};
+$('editIconLabel').oninput = e => {
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.label = e.target.value;
+  renderHome();
+};
+$('iconDesignStyles').onclick = e => {
+  const btn = e.target.closest('[data-istyle]');
+  if (!btn) return;
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.designStyle = btn.dataset.istyle;
+  app.customPhoto = null;
+  renderHome();
+  openIconEditor(editingAppId);
+};
+$('emojiCatTabs').onclick = e => {
+  const tab = e.target.closest('[data-ecat]');
+  if (!tab) return;
+  currentEmojiCat = tab.dataset.ecat;
+  document.querySelectorAll('.emoji-tab').forEach(t => t.classList.toggle('active', t === tab));
+  if (editingAppId) openIconEditor(editingAppId);
+};
+$('editIconEmoji').oninput = e => {
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app || !e.target.value) return;
+  app.emoji = e.target.value;
+  app.customEmoji = true;
+  app.customPhoto = null;
+  renderHome();
+  openIconEditor(editingAppId);
+};
+$('emojiCandidates').onclick = e => {
+  const btn = e.target.closest('[data-em]');
+  if (!btn) return;
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.emoji = btn.dataset.em;
+  app.customEmoji = true;
+  app.customPhoto = null;
+  $('editIconEmoji').value = app.emoji;
+  renderHome();
+  openIconEditor(editingAppId);
+};
+$('presetIconImagesGrid').onclick = e => {
+  const btn = e.target.closest('[data-picon]');
+  if (!btn) return;
+  const app = iosApps.find(x => x.id === editingAppId);
+  const item = presetIconArtworks[+btn.dataset.picon];
+  if (!app || !item) return;
+  applyIconPhotoToApp(app, createPresetIconPng(item));
+  showToast(`🎀 「${app.label}」に${item.name}アイコンを設定しました！`);
+};
+$('applyIconImageUrlBtn').onclick = () => {
+  const url = $('iconImageUrlInput').value.trim();
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app || !url) {
+    showToast('⚠️ 画像URLを入力してください');
+    return;
+  }
+  applyIconPhotoToApp(app, url);
+  showToast(`🖼️ 「${app.label}」にURL画像を反映しました！`);
+};
+$('editIconBg').oninput = e => {
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.customBg = e.target.value;
+  app.customPhoto = null;
+  renderHome();
+  openIconEditor(editingAppId);
+};
+$('editIconBgHex').oninput = e => {
+  const hex = normalizeHex(e.target.value);
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!hex || !app) return;
+  app.customBg = hex;
+  app.customPhoto = null;
+  renderHome();
+  openIconEditor(editingAppId);
+};
+$('editIconBgHex').onblur = () => {
+  $('editIconBgHex').value = $('editIconBg').value.toUpperCase();
+};
+$('iconColorDots').onclick = e => {
+  const dot = e.target.closest('[data-cdot]');
+  if (!dot) return;
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.customBg = dot.dataset.cdot;
+  app.customPhoto = null;
+  $('editIconBg').value = app.customBg;
+  renderHome();
+  openIconEditor(editingAppId);
+};
+
+$('editIconPhoto').onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!f || !app) return;
+  try {
+    const dataUrl = await normalizeSquareIconDataURL(f);
+    applyIconPhotoToApp(app, dataUrl);
+    showToast(`🖼️ 「${app.label}」に写真を反映しました！`);
+  } catch (err) {
+    showToast('⚠️ 画像の読み込みに失敗しました');
+  }
+  setTimeout(() => { e.target.value = ''; }, 100);
+};
+
+$('jumpHomePreviewFromIcon').onclick = () => {
+  switchHomeMobileTab('preview');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('📱 ホーム画面プレビューを表示しました');
+};
+$('openGoogleSearch').onclick = () => {
+  const app = iosApps.find(x => x.id === editingAppId);
+  const label = app ? app.defaultLabel : '';
+  window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(`${label} アプリアイコン おしゃれ`), '_blank', 'noopener');
+};
+$('searchWallGoogleBtn').onclick = () => {
+  window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent('iPhone 壁紙 おしゃれ かわいい'), '_blank', 'noopener');
+};
+$('searchStickerGoogleBtn').onclick = () => {
+  window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent('かわいい ステッカー 素材 透過'), '_blank', 'noopener');
+};
+$('toggleIconHiddenBtn').onclick = () => {
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.hiddenOnHome = !app.hiddenOnHome;
+  renderHome();
+  openIconEditor(editingAppId);
+  showToast(app.hiddenOnHome ? `🙈 「${app.label}」をホーム画面から隠しました` : `👁️ 「${app.label}」を再表示しました`);
+};
+$('resetIconItem').onclick = () => {
+  const app = iosApps.find(x => x.id === editingAppId);
+  if (!app) return;
+  app.emoji = app.defaultEmoji;
+  app.customEmoji = false;
+  app.label = app.defaultLabel;
+  app.customBg = null;
+  app.customPhoto = null;
+  app.designStyle = 'flat';
+  app.hiddenOnHome = false;
+  renderHome();
+  openIconEditor(editingAppId);
+  showToast('🔄 アイコンを初期状態に戻しました');
+};
+$('guideTabs').onclick = e => {
+  const tab = e.target.closest('[data-guide]');
+  if (!tab) return;
+  document.querySelectorAll('.guide-tab').forEach(t => t.classList.toggle('active', t === tab));
+  document.querySelectorAll('.guide-body').forEach(b => b.classList.toggle('active', b.id === 'guide-' + tab.dataset.guide));
+};
+$('selectAllApps').onclick = () => {
+  iosApps.forEach(a => a.checked = true);
+  renderIconSelectGrid();
+};
+$('clearAllApps').onclick = () => {
+  iosApps.forEach(a => a.checked = false);
+  renderIconSelectGrid();
+};
+$('downloadProfile').onclick = generateMobileConfig;
+
+/* =========================================
+   壁紙ベース画像＆コラージュステッカー処理
+========================================= */
+function updateBaseLayerTransform() {
+  const baseLayer = $('wallBaseLayer');
+  if (!baseLayer) return;
+  const scale = s.wallZoom / 100;
+  const transform = `translate(${s.wallOffsetX}px, ${s.wallOffsetY}px) scale(${scale})`;
+  baseLayer.style.transform = transform;
+  baseLayer.style.webkitTransform = transform;
+  baseLayer.style.filter = s.wallBlur > 0 ? `blur(${s.wallBlur}px)` : 'none';
+}
+
+let wallBaseTouchState = null;
+const wallBaseLayerEl = $('wallBaseLayer');
+wallBaseLayerEl.addEventListener('touchstart', e => {
+  if (!wallEditMode || !s.wallIsPhoto) return;
+  if (e.cancelable) e.preventDefault();
+  if (e.touches.length === 2) {
+    const t1 = e.touches[0], t2 = e.touches[1];
+    wallBaseTouchState = {
+      mode: 'pinch',
+      startDist: Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY)),
+      origZoom: s.wallZoom
+    };
+  } else if (e.touches.length === 1) {
+    const t = e.touches[0];
+    wallBaseTouchState = {
+      mode: 'drag',
+      startX: t.clientX,
+      startY: t.clientY,
+      origX: s.wallOffsetX,
+      origY: s.wallOffsetY
+    };
+  }
+}, { passive: false });
+wallBaseLayerEl.addEventListener('touchmove', e => {
+  if (!wallBaseTouchState || !wallEditMode) return;
+  if (e.cancelable) e.preventDefault();
+  if (wallBaseTouchState.mode === 'pinch' && e.touches.length === 2) {
+    const t1 = e.touches[0], t2 = e.touches[1];
+    const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    s.wallZoom = Math.max(50, Math.min(250, Math.round(wallBaseTouchState.origZoom * (dist / wallBaseTouchState.startDist))));
+    $('wallZoom').value = s.wallZoom;
+    updateBaseLayerTransform();
+  } else if (wallBaseTouchState.mode === 'drag' && e.touches.length === 1) {
+    const t = e.touches[0];
+    s.wallOffsetX = Math.max(-180, Math.min(180, Math.round(wallBaseTouchState.origX + (t.clientX - wallBaseTouchState.startX))));
+    s.wallOffsetY = Math.max(-280, Math.min(280, Math.round(wallBaseTouchState.origY + (t.clientY - wallBaseTouchState.startY))));
+    $('wallPosX').value = s.wallOffsetX;
+    $('wallPosY').value = s.wallOffsetY;
+    updateBaseLayerTransform();
+  }
+}, { passive: false });
+wallBaseLayerEl.addEventListener('touchend', () => {
+  wallBaseTouchState = null;
+});
+
+let wallIndex = 0;
+const wallColors = [
+  'linear-gradient(145deg,#f8e6ec,#e9e5f7)',
+  'linear-gradient(145deg,#e1f1e8,#f7f0dc)',
+  'linear-gradient(145deg,#e6eef8,#f8e5e2)',
+  'linear-gradient(145deg,#f1e4d8,#e8dce9)'
+];
+
+/* =========================================
+   ホーム画面の自由配置グリッド管理
+========================================= */
+const GRID_COLS = 4;
+const GRID_ROWS = 6;
+let layoutEditMode = false;
+let homeLayout = {
+  slots: Array(GRID_COLS * GRID_ROWS).fill(null),
+  dock: ['phone', 'safari', 'mail', 'insta']
+};
+
+function getWidgetSpan(sizeKey = 'medium') {
+  if (sizeKey === 'small') return { cols: 2, rows: 2 };
+  if (sizeKey === 'large') return { cols: 4, rows: 4 };
+  return { cols: 4, rows: 2 };
+}
+
+function clampSingleWidgetPosition(w) {
+  const span = getWidgetSpan(w.size);
+  w.row = Math.max(0, Math.min(GRID_ROWS - span.rows, w.row));
+  w.col = Math.max(0, Math.min(GRID_COLS - span.cols, w.col));
+}
+
+function getWidgetCoveringCell(r, c, ignoreWidgetId = null) {
+  for (const w of homeWidgets) {
+    if (ignoreWidgetId && w.id === ignoreWidgetId) continue;
+    const span = getWidgetSpan(w.size);
+    if (r >= w.row && r < w.row + span.rows && c >= w.col && c < w.col + span.cols) {
+      return w;
+    }
+  }
+  return null;
+}
+
+function clearDisplacedAppIcons() {
+  const displaced = [];
+  for (let i = 0; i < GRID_COLS * GRID_ROWS; i++) {
+    const r = Math.floor(i / GRID_COLS);
+    const c = i % GRID_COLS;
+    if (getWidgetCoveringCell(r, c) && homeLayout.slots[i]) {
+      displaced.push(homeLayout.slots[i]);
+      homeLayout.slots[i] = null;
+    }
+  }
+  for (const id of displaced) {
+    const emptyIdx = homeLayout.slots.findIndex((val, i) => !val && !getWidgetCoveringCell(Math.floor(i / GRID_COLS), i % GRID_COLS));
+    if (emptyIdx >= 0) homeLayout.slots[emptyIdx] = id;
+  }
+}
+
+function initDefaultHomeLayout() {
+  homeWidgets = [{
+    id: 'w_default_1',
+    row: 0,
+    col: 0,
+    ...cloneWidgetConfig(s)
+  }];
+  activeWidgetId = 'w_default_1';
+  homeLayout.slots = Array(GRID_COLS * GRID_ROWS).fill(null);
+  homeLayout.dock = ['phone', 'safari', 'mail', 'insta'];
+  iosApps.forEach(a => a.hiddenOnHome = false);
+  const defaultMainIds = ['line', 'x', 'youtube', 'camera', 'photos', 'music', 'calendar', 'notes', 'settings', 'maps', 'clock'];
+  let appPtr = 0;
+  for (let i = 0; i < GRID_COLS * GRID_ROWS; i++) {
+    if (getWidgetCoveringCell(Math.floor(i / GRID_COLS), i % GRID_COLS)) continue;
+    if (appPtr < defaultMainIds.length) {
+      homeLayout.slots[i] = defaultMainIds[appPtr++];
+    }
+  }
+}
+initDefaultHomeLayout();
+
+let selectedLayoutItem = null;
+let layoutDragState = null;
+
+function renderHomeWidgetListBar() {
+  const bar = $('homeWidgetListBar');
+  if (!bar) return;
+  const sizeNames = { small: '小', medium: '中', large: '大' };
+  bar.innerHTML = homeWidgets.map((w, idx) => `
+    <div class="widget-chip ${w.id === activeWidgetId ? 'active' : ''}" data-select-w="${w.id}">
+      <span>🧩 ウィジェット${idx + 1} (${sizeNames[w.size] || '中'})</span>
+      <button type="button" class="icon-sel-dl" data-edit-w="${w.id}" style="padding:2px 6px">編集</button>
+      ${homeWidgets.length > 1 ? `<button type="button" class="icon-sel-dl" data-del-w="${w.id}" style="padding:2px 6px;color:#b84a5a">✕</button>` : ''}
+    </div>
+  `).join('');
+}
+
+$('homeWidgetListBar').onclick = e => {
+  const delBtn = e.target.closest('[data-del-w]');
+  if (delBtn) {
+    e.stopPropagation();
+    const targetId = delBtn.dataset.delW;
+    homeWidgets = homeWidgets.filter(w => w.id !== targetId);
+    if (activeWidgetId === targetId && homeWidgets.length > 0) {
+      loadHomeWidgetIntoEditor(homeWidgets[0].id);
+    }
+    renderHomeGridAndDock();
+    showToast('🗑️ ウィジェットを削除しました');
+    return;
+  }
+  const editBtn = e.target.closest('[data-edit-w]');
+  if (editBtn) {
+    e.stopPropagation();
+    loadHomeWidgetIntoEditor(editBtn.dataset.editW);
+    setPage('create');
+    showToast('✏️ ウィジェットの編集画面を開きました');
+    return;
+  }
+  const chip = e.target.closest('[data-select-w]');
+  if (chip) {
+    loadHomeWidgetIntoEditor(chip.dataset.selectW);
+    renderHomeGridAndDock();
+  }
+};
+
+function handleAddWidgetFromHome() {
+  syncCurrentStateToActiveHomeWidget();
+  s.slides = [];
+  s.activeSlideIndex = 0;
+  s.size = 'small';
+  s.text = '';
+  s.subText = '';
+  $('customText').value = '';
+  $('customSubText').value = '';
+  document.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('active', x.dataset.size === 'small'));
+  createNewHomeWidgetFromCurrent();
+  render();
+  setPage('create');
+  showToast('✨ 追加する新しいウィジェットを作成してください！');
+}
+$('addWidgetQuickBtn').onclick = handleAddWidgetFromHome;
+$('addWidgetOnHomeBtn').onclick = handleAddWidgetFromHome;
+
+function moveSelectedWidgetByRow(deltaRow) {
+  const targetId = (selectedLayoutItem && selectedLayoutItem.type === 'widget') ? selectedLayoutItem.widgetId : activeWidgetId;
+  const wObj = homeWidgets.find(w => w.id === targetId);
+  if (!wObj) return;
+  const span = getWidgetSpan(wObj.size);
+  const nextRow = Math.max(0, Math.min(GRID_ROWS - span.rows, wObj.row + deltaRow));
+  if (nextRow === wObj.row) {
+    showToast(deltaRow < 0 ? 'これ以上うえには動かせません' : 'これ以上したには動かせません');
+    return;
+  }
+  for (let rr = nextRow; rr < nextRow + span.rows; rr++) {
+    for (let cc = wObj.col; cc < wObj.col + span.cols; cc++) {
+      if (getWidgetCoveringCell(rr, cc, wObj.id)) {
+        showToast('⚠️ 他のウィジェットと重なるため移動できません');
+        return;
+      }
+    }
+  }
+  wObj.row = nextRow;
+  clearDisplacedAppIcons();
+  renderHomeGridAndDock();
+}
+$('moveWidgetUpBtn').onclick = () => moveSelectedWidgetByRow(-1);
+$('moveWidgetDownBtn').onclick = () => moveSelectedWidgetByRow(1);
+$('hideAllHomeIconsBtn').onclick = () => {
+  const anyVisible = iosApps.some(a => !a.hiddenOnHome);
+  iosApps.forEach(a => a.hiddenOnHome = anyVisible);
+  renderHome();
+  showToast(anyVisible ? '🙈 ホーム画面のアイコンをすべて非表示にしました' : '👁️ アプリアイコンを再表示しました');
+};
+$('closeLayoutBannerBtn').onclick = () => {
+  $('layoutEditBanner').style.display = 'none';
+};
+
+function renderHomeGridAndDock() {
+  renderHomeWidgetListBar();
+  homeWidgets.forEach(w => clampSingleWidgetPosition(w));
+  const grid = $('homeCanvasGrid');
+  grid.innerHTML = '';
+
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const idx = r * GRID_COLS + c;
+      const topLeftWidget = homeWidgets.find(w => w.row === r && w.col === c);
+      if (topLeftWidget) {
+        const span = getWidgetSpan(topLeftWidget.size);
+        const wCell = document.createElement('div');
+        wCell.className = 'grid-cell grid-widget-box';
+        wCell.style.gridColumn = `${c + 1} / span ${span.cols}`;
+        wCell.style.gridRow = `${r + 1} / span ${span.rows}`;
+        wCell.dataset.cellIndex = idx;
+        wCell.dataset.itemType = 'widget';
+        wCell.dataset.widgetId = topLeftWidget.id;
+        if (selectedLayoutItem && selectedLayoutItem.type === 'widget' && selectedLayoutItem.widgetId === topLeftWidget.id) {
+          wCell.classList.add('tap-selected');
+        }
+        const wEl = makeWidget(topLeftWidget, !layoutEditMode);
+        wCell.appendChild(wEl);
+        grid.appendChild(wCell);
+        continue;
+      }
+      if (getWidgetCoveringCell(r, c)) {
+        continue;
+      }
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.cellIndex = idx;
+      const appId = homeLayout.slots[idx];
+      if (selectedLayoutItem && selectedLayoutItem.type === 'slot' && selectedLayoutItem.index === idx) {
+        cell.classList.add('tap-selected');
+      }
+      if (appId) {
+        const app = iosApps.find(x => x.id === appId);
+        if (app && !app.hiddenOnHome) {
+          const aIdx = iosApps.findIndex(x => x.id === app.id);
+          const bg = getAppBg(app, aIdx);
+          const styleCss = getStyleCss(app, bg);
+          cell.innerHTML = `
+            <div class="app draggable-app" data-app-id="${app.id}" data-item-type="slot" data-cell-index="${idx}">
+              <div class="appicon" style="${styleCss}">${renderIconInner(app)}</div>
+              ${esc(app.label)}
+            </div>`;
+        }
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  const dockEl = $('dock');
+  dockEl.innerHTML = homeLayout.dock.map((appId, dIdx) => {
+    const app = appId ? iosApps.find(x => x.id === appId) : null;
+    const isSel = selectedLayoutItem && selectedLayoutItem.type === 'dock' && selectedLayoutItem.index === dIdx;
+    if (!app || app.hiddenOnHome) {
+      return `<div class="grid-cell ${isSel ? 'tap-selected' : ''}" data-dock-index="${dIdx}" style="height:52px"></div>`;
+    }
+    const aIdx = iosApps.findIndex(x => x.id === app.id);
+    const bg = getAppBg(app, aIdx);
+    const styleCss = getStyleCss(app, bg);
+    return `
+      <div class="grid-cell ${isSel ? 'tap-selected' : ''}" data-dock-index="${dIdx}">
+        <div class="app draggable-app" data-app-id="${app.id}" data-item-type="dock" data-dock-index="${dIdx}">
+          <div class="appicon" style="${styleCss}">${renderIconInner(app)}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function moveLayoutItemToTarget(source, targetEl) {
+  if (!source || !targetEl) return;
+  const dockCell = targetEl.closest('[data-dock-index]');
+  const gridCell = targetEl.closest('[data-cell-index]');
+  if (source.type === 'widget' && gridCell) {
+    const wObj = homeWidgets.find(w => w.id === source.widgetId);
+    if (!wObj) return;
+    const targetIdx = +gridCell.dataset.cellIndex;
+    const tr = Math.floor(targetIdx / GRID_COLS);
+    const tc = targetIdx % GRID_COLS;
+    const span = getWidgetSpan(wObj.size);
+    const nextRow = Math.max(0, Math.min(GRID_ROWS - span.rows, tr));
+    const nextCol = Math.max(0, Math.min(GRID_COLS - span.cols, tc));
+    for (let rr = nextRow; rr < nextRow + span.rows; rr++) {
+      for (let cc = nextCol; cc < nextCol + span.cols; cc++) {
+        if (getWidgetCoveringCell(rr, cc, wObj.id)) {
+          showToast('⚠️ 他のウィジェットと重なる場所には置けません');
+          return;
+        }
+      }
+    }
+    wObj.row = nextRow;
+    wObj.col = nextCol;
+    clearDisplacedAppIcons();
+    renderHomeGridAndDock();
+    return;
+  }
+  if (source.type === 'slot') {
+    const fromIdx = source.index;
+    const movingId = homeLayout.slots[fromIdx];
+    if (!movingId) return;
+    if (dockCell) {
+      const toDock = +dockCell.dataset.dockIndex;
+      const temp = homeLayout.dock[toDock];
+      homeLayout.dock[toDock] = movingId;
+      homeLayout.slots[fromIdx] = temp;
+      renderHomeGridAndDock();
+      return;
+    }
+    if (gridCell) {
+      const toIdx = +gridCell.dataset.cellIndex;
+      const tr = Math.floor(toIdx / GRID_COLS);
+      const tc = toIdx % GRID_COLS;
+      if (getWidgetCoveringCell(tr, tc)) return;
+      const temp = homeLayout.slots[toIdx];
+      homeLayout.slots[toIdx] = movingId;
+      homeLayout.slots[fromIdx] = temp;
+      renderHomeGridAndDock();
+    }
+  } else if (source.type === 'dock') {
+    const fromDock = source.index;
+    const movingId = homeLayout.dock[fromDock];
+    if (!movingId) return;
+    if (dockCell) {
+      const toDock = +dockCell.dataset.dockIndex;
+      const temp = homeLayout.dock[toDock];
+      homeLayout.dock[toDock] = movingId;
+      homeLayout.dock[fromDock] = temp;
+      renderHomeGridAndDock();
+      return;
+    }
+    if (gridCell) {
+      const toIdx = +gridCell.dataset.cellIndex;
+      const tr = Math.floor(toIdx / GRID_COLS);
+      const tc = toIdx % GRID_COLS;
+      if (getWidgetCoveringCell(tr, tc)) return;
+      const temp = homeLayout.slots[toIdx];
+      homeLayout.slots[toIdx] = movingId;
+      homeLayout.dock[fromDock] = temp;
+      renderHomeGridAndDock();
+    }
+  }
+}
+
+function getDropTargetCellAtPoint(clientX, clientY, source) {
+  if (source && source.type === 'widget') {
+    const gridRect = $('homeCanvasGrid').getBoundingClientRect();
+    if (
+      clientX >= gridRect.left - 24 &&
+      clientX <= gridRect.right + 24 &&
+      clientY >= gridRect.top - 24 &&
+      clientY <= gridRect.bottom + 24
+    ) {
+      const wObj = homeWidgets.find(w => w.id === source.widgetId);
+      const span = getWidgetSpan(wObj ? wObj.size : 'medium');
+      const cellW = gridRect.width / GRID_COLS;
+      const cellH = gridRect.height / GRID_ROWS;
+      const topLeftX = clientX - ((span.cols - 1) * cellW) / 2;
+      const topLeftY = clientY - ((span.rows - 1) * cellH) / 2;
+      const col = Math.max(0, Math.min(GRID_COLS - span.cols, Math.round((topLeftX - gridRect.left - cellW / 2) / cellW)));
+      const row = Math.max(0, Math.min(GRID_ROWS - span.rows, Math.round((topLeftY - gridRect.top - cellH / 2) / cellH)));
+      const idx = row * GRID_COLS + col;
+      return $('homeCanvasGrid').querySelector(`[data-cell-index="${idx}"]`);
+    }
+  }
+  const under = document.elementFromPoint(clientX, clientY);
+  return under ? under.closest('[data-cell-index], [data-dock-index]') : null;
+}
+
+let homeWidgetSwipe = null;
+let tappedAppForEdit = null;
+
+function handlePhoneLayoutStart(clientX, clientY, target, preventFn) {
+  if (!layoutEditMode && !wallEditMode) {
+    if (target.closest('.widget-dot')) return;
+    const tappedApp = target.closest('.draggable-app');
+    if (tappedApp && tappedApp.dataset.appId) {
+      tappedAppForEdit = {
+        appId: tappedApp.dataset.appId,
+        startX: clientX,
+        startY: clientY
+      };
+      return;
+    }
+    const wBox = target.closest('.grid-widget-box');
+    if (wBox && wBox.dataset.widgetId) {
+      homeWidgetSwipe = {
+        widgetId: wBox.dataset.widgetId,
+        startX: clientX
+      };
+    }
+    return;
+  }
+  if (!layoutEditMode) return;
+  const widgetEl = target.closest('.grid-widget-box');
+  const appEl = target.closest('.draggable-app');
+  const cellEl = target.closest('[data-cell-index], [data-dock-index]');
+  let source = null;
+  let visualEl = null;
+  if (widgetEl) {
+    source = { type: 'widget', widgetId: widgetEl.dataset.widgetId };
+    visualEl = widgetEl.querySelector('.widget');
+  } else if (appEl) {
+    if (appEl.dataset.itemType === 'dock') {
+      source = { type: 'dock', index: +appEl.dataset.dockIndex };
+    } else {
+      source = { type: 'slot', index: +appEl.dataset.cellIndex };
+    }
+    visualEl = appEl;
+  }
+  if (!source && selectedLayoutItem && cellEl) {
+    if (preventFn) preventFn();
+    moveLayoutItemToTarget(selectedLayoutItem, cellEl);
+    selectedLayoutItem = null;
+    renderHomeGridAndDock();
+    return;
+  }
+  if (!source || !visualEl) return;
+  if (preventFn) preventFn();
+  const ghost = visualEl.cloneNode(true);
+  ghost.classList.add('drag-ghost');
+  if (source.type === 'widget') {
+    ghost.style.transform = 'translate(-50%, -50%) scale(0.75)';
+  }
+  ghost.style.left = clientX + 'px';
+  ghost.style.top = clientY + 'px';
+  document.body.appendChild(ghost);
+  layoutDragState = {
+    source,
+    ghost,
+    startX: clientX,
+    startY: clientY,
+    moved: false
+  };
+}
+
+function handlePhoneLayoutMove(clientX, clientY, preventFn) {
+  if (!layoutDragState) return;
+  if (preventFn) preventFn();
+  const dist = Math.hypot(clientX - layoutDragState.startX, clientY - layoutDragState.startY);
+  if (dist > 5) layoutDragState.moved = true;
+  layoutDragState.ghost.style.left = clientX + 'px';
+  layoutDragState.ghost.style.top = clientY + 'px';
+  document.querySelectorAll('.grid-cell.drag-over').forEach(el => el.classList.remove('drag-over'));
+  const targetCell = getDropTargetCellAtPoint(clientX, clientY, layoutDragState.source);
+  if (targetCell) targetCell.classList.add('drag-over');
+}
+
+function handlePhoneLayoutEnd(clientX, clientY) {
+  if (tappedAppForEdit) {
+    const info = tappedAppForEdit;
+    tappedAppForEdit = null;
+    const dist = Math.hypot(clientX - info.startX, clientY - info.startY);
+    if (dist < 10) {
+      switchHomeMobileTab('icons');
+      openIconEditor(info.appId);
+      setTimeout(() => {
+        if ($('iconEditor')) $('iconEditor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+      showToast('🎀 アイコン編集を開きました！写真やデザインを選べます');
+    }
+    return;
+  }
+  if (homeWidgetSwipe) {
+    const dx = clientX - homeWidgetSwipe.startX;
+    const wObj = homeWidgets.find(w => w.id === homeWidgetSwipe.widgetId);
+    homeWidgetSwipe = null;
+    if (wObj && wObj.slides && wObj.slides.length > 1 && Math.abs(dx) > 25) {
+      if (dx < 0) {
+        wObj.activeSlideIndex = (wObj.activeSlideIndex + 1) % wObj.slides.length;
+      } else {
+        wObj.activeSlideIndex = (wObj.activeSlideIndex - 1 + wObj.slides.length) % wObj.slides.length;
+      }
+      if (wObj.id === activeWidgetId) s.activeSlideIndex = wObj.activeSlideIndex;
+      renderHomeGridAndDock();
+    }
+    return;
+  }
+  if (!layoutDragState) return;
+  const { source, ghost, moved } = layoutDragState;
+  ghost.remove();
+  document.querySelectorAll('.grid-cell.drag-over').forEach(el => el.classList.remove('drag-over'));
+  layoutDragState = null;
+  if (!moved) {
+    const isSame = selectedLayoutItem &&
+      selectedLayoutItem.type === source.type &&
+      (source.type === 'widget' ? selectedLayoutItem.widgetId === source.widgetId : selectedLayoutItem.index === source.index);
+    if (isSame) {
+      selectedLayoutItem = null;
+    } else if (selectedLayoutItem) {
+      const targetCell = getDropTargetCellAtPoint(clientX, clientY, selectedLayoutItem);
+      moveLayoutItemToTarget(selectedLayoutItem, targetCell);
+      selectedLayoutItem = null;
+    } else {
+      selectedLayoutItem = source;
+      if (source.type === 'widget') {
+        activeWidgetId = source.widgetId;
+        renderHomeWidgetListBar();
+      }
+      showToast('👆 移動先のマスをタップ、またはドラッグしてください');
+    }
+    renderHomeGridAndDock();
+    return;
+  }
+  const targetCell = getDropTargetCellAtPoint(clientX, clientY, source);
+  if (targetCell) {
+    moveLayoutItemToTarget(source, targetCell);
+    selectedLayoutItem = null;
+  }
+}
+
+$('phone').addEventListener('touchstart', e => {
+  if (e.touches.length !== 1) return;
+  const t = e.touches[0];
+  handlePhoneLayoutStart(t.clientX, t.clientY, e.target, () => {
+    if (e.cancelable) e.preventDefault();
+  });
+}, { passive: false });
+window.addEventListener('touchmove', e => {
+  if (!layoutDragState || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  handlePhoneLayoutMove(t.clientX, t.clientY, () => {
+    if (e.cancelable) e.preventDefault();
+  });
+}, { passive: false });
+window.addEventListener('touchend', e => {
+  const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+  if (t) handlePhoneLayoutEnd(t.clientX, t.clientY);
+});
+$('phone').addEventListener('mousedown', e => {
+  handlePhoneLayoutStart(e.clientX, e.clientY, e.target, () => e.preventDefault());
+});
+window.addEventListener('mousemove', e => {
+  if (layoutDragState) handlePhoneLayoutMove(e.clientX, e.clientY, null);
+});
+window.addEventListener('mouseup', e => {
+  if (layoutDragState || homeWidgetSwipe || tappedAppForEdit) handlePhoneLayoutEnd(e.clientX, e.clientY);
+});
+
+$('toggleLayoutEditMode').onclick = () => {
+  layoutEditMode = !layoutEditMode;
+  if (layoutEditMode && wallEditMode) {
+    wallEditMode = false;
+    $('phone').classList.remove('wall-edit-mode');
+    $('toggleWallEditMode').classList.remove('active');
+    $('toggleWallEditMode').textContent = '🖐️ 壁紙調整';
+  }
+  selectedLayoutItem = null;
+  $('phone').classList.toggle('layout-edit-mode', layoutEditMode);
+  $('toggleLayoutEditMode').classList.toggle('active', layoutEditMode);
+  $('toggleLayoutEditMode').textContent = layoutEditMode ? '✅ 配置完了' : '🧩 アイコン配置';
+  $('layoutEditBanner').style.display = layoutEditMode ? 'block' : 'none';
+  renderHomeGridAndDock();
+};
+$('resetLayoutGridBtn').onclick = () => {
+  initDefaultHomeLayout();
+  selectedLayoutItem = null;
+  renderHomeGridAndDock();
+  showToast('🔄 アイコンとウィジェットの配置をリセットしました');
+};
+
+function renderHome() {
+  let phone = $('phone');
+  let baseLayer = $('wallBaseLayer');
+  const defaultGrad = wallColors[wallIndex];
+
+  if (s.wallIsPhoto && s.wall) {
+    phone.style.background = '#f5e8ed';
+    baseLayer.classList.add('has-photo');
+    baseLayer.innerHTML = '';
+    baseLayer.style.backgroundImage = `url("${s.wall}")`;
+    baseLayer.style.backgroundSize = 'cover';
+    baseLayer.style.backgroundPosition = '50% 50%';
+    updateBaseLayerTransform();
+    $('wallBaseAdjust').style.display = 'block';
+    $('resetWallBase').style.display = 'inline-flex';
+  } else {
+    baseLayer.classList.remove('has-photo');
+    baseLayer.style.backgroundImage = 'none';
+    baseLayer.style.transform = 'none';
+    baseLayer.style.filter = 'none';
+    baseLayer.innerHTML = '';
+    phone.style.background = s.wall ? s.wall : defaultGrad;
+    $('wallBaseAdjust').style.display = 'none';
+    $('resetWallBase').style.display = s.wall ? 'inline-flex' : 'none';
+  }
+
+  phone.style.setProperty('--phoneink', s.ink);
+  $('phoneDate').textContent = new Date().toLocaleDateString('ja-JP', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'short'
+  });
+  renderHomeGridAndDock();
+  renderIconSelectGrid();
+  renderWallStickers();
+}
+
+let wallStickers = [];
+let selectedStickerId = null;
+let wallEditMode = false;
+let stickersBehindIcons = false;
+
+function renderWallStickers() {
+  const layer = $('wallStickersLayer');
+  layer.classList.toggle('behind-icons', stickersBehindIcons && !wallEditMode);
+  layer.innerHTML = wallStickers.map(st => {
+    const src = st.cutout || st.orig;
+    const isSel = st.id === selectedStickerId;
+    const frameClass = st.frame === 'none' ? '' : `frame-${st.frame}`;
+    const animClass = st.anim && st.anim !== 'none' ? `anim-${st.anim}` : '';
+    return `
+      <div class="wall-sticker ${frameClass} ${isSel ? 'selected' : ''}" data-sid="${st.id}"
+        style="left:${st.x}px;top:${st.y}px;width:${st.width}px;transform:translate(-50%,-50%) rotate(${st.rotate}deg)">
+        <div class="sticker-anim-inner ${animClass}">
+          <img src="${src}" alt="">
+        </div>
+        <div class="sticker-handle rotate" data-action="rotate" title="ドラッグで角度変更">↻</div>
+        <div class="sticker-handle resize" data-action="resize" title="ドラッグで拡大・縮小">⤡</div>
+      </div>`;
+  }).join('');
+
+  $('stickerThumbs').innerHTML = wallStickers.map(st => {
+    const src = st.cutout || st.orig;
+    return `
+      <button type="button" class="sticker-thumb ${st.id === selectedStickerId ? 'active' : ''}" data-sthumb="${st.id}">
+        <img src="${src}" alt="">
+      </button>`;
+  }).join('');
+
+  const activeSt = wallStickers.find(x => x.id === selectedStickerId);
+  $('stickerControls').style.display = activeSt ? 'block' : 'none';
+  if (activeSt) {
+    $('stickerScale').value = activeSt.width;
+    $('stickerRotate').value = activeSt.rotate;
+    document.querySelectorAll('[data-sframe]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sframe === activeSt.frame);
+    });
+    document.querySelectorAll('[data-sanim]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sanim === (activeSt.anim || 'none'));
+    });
+  }
+}
+
+$('addStickerInput').onchange = async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  for (let i = 0; i < files.length; i++) {
+    try {
+      const dataUrl = await readFileAsDataURL(files[i], 1000);
+      const stObj = {
+        id: 'st_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+        orig: dataUrl,
+        cutout: null,
+        x: 145 + (i * 12),
+        y: 260 + (i * 12),
+        width: 110,
+        rotate: 0,
+        frame: 'cutout',
+        anim: 'none'
+      };
+      wallStickers.push(stObj);
+      selectedStickerId = stObj.id;
+    } catch (err) {}
+  }
+  renderWallStickers();
+  showToast(`✂️ ${files.length}枚のシール画像を追加しました！`);
+  e.target.value = '';
+};
+
+$('stickerRemoveBg').onclick = async () => {
+  const st = wallStickers.find(x => x.id === selectedStickerId);
+  if (!st) {
+    $('stickerStatus').textContent = '先に切り抜く画像を選択してください。';
+    return;
+  }
+  $('stickerStatus').textContent = '✂ 背景を透過中…少しお待ちください。';
+  try {
+    const { removeBackground } = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+    const blob = await fetch(st.orig).then(r => r.blob());
+    const out = await removeBackground(blob);
+    st.cutout = await readFileAsDataURL(out, 1000);
+    $('stickerStatus').textContent = '✨ 背景透過が完了しました！';
+    renderWallStickers();
+  } catch (err) {
+    $('stickerStatus').textContent = '背景透過に失敗しました。';
+  }
+};
+
+$('stickerThumbs').onclick = e => {
+  const btn = e.target.closest('[data-sthumb]');
+  if (!btn) return;
+  selectedStickerId = btn.dataset.sthumb;
+  renderWallStickers();
+};
+
+let stickerDrag = null;
+function startStickerDrag(clientX, clientY, target, preventFn) {
+  if (layoutEditMode) return;
+  const stEl = target.closest('.wall-sticker');
+  if (!stEl) {
+    selectedStickerId = null;
+    renderWallStickers();
+    return;
+  }
+  if (preventFn) preventFn();
+  const sid = stEl.dataset.sid;
+  selectedStickerId = sid;
+  const st = wallStickers.find(x => x.id === sid);
+  if (!st) return;
+  const handle = target.closest('.sticker-handle');
+  const mode = handle ? handle.dataset.action : 'move';
+  const phoneRect = $('phone').getBoundingClientRect();
+  const scaleFactor = phoneRect.width / 310;
+  const centerX = phoneRect.left + st.x * scaleFactor;
+  const centerY = phoneRect.top + st.y * scaleFactor;
+  stickerDrag = {
+    mode,
+    st,
+    scaleFactor,
+    startX: clientX,
+    startY: clientY,
+    origX: st.x,
+    origY: st.y,
+    origWidth: st.width,
+    origRotate: st.rotate,
+    centerX,
+    centerY,
+    startDist: Math.max(10, Math.hypot(clientX - centerX, clientY - centerY)),
+    startAngle: Math.atan2(clientY - centerY, clientX - centerX) * 180 / Math.PI
+  };
+  renderWallStickers();
+}
+
+function moveStickerDrag(clientX, clientY, preventFn) {
+  if (!stickerDrag) return;
+  if (preventFn) preventFn();
+  const { mode, st, scaleFactor } = stickerDrag;
+  if (mode === 'move') {
+    st.x = Math.max(10, Math.min(280, Math.round(stickerDrag.origX + (clientX - stickerDrag.startX) / scaleFactor)));
+    st.y = Math.max(10, Math.min(640, Math.round(stickerDrag.origY + (clientY - stickerDrag.startY) / scaleFactor)));
+  } else if (mode === 'resize') {
+    const curDist = Math.hypot(clientX - stickerDrag.centerX, clientY - stickerDrag.centerY);
+    st.width = Math.max(30, Math.min(280, Math.round(stickerDrag.origWidth * (curDist / stickerDrag.startDist))));
+  } else if (mode === 'rotate') {
+    const curAngle = Math.atan2(clientY - stickerDrag.centerY, clientX - stickerDrag.centerX) * 180 / Math.PI;
+    let deg = Math.round(stickerDrag.origRotate + (curAngle - stickerDrag.startAngle));
+    while (deg > 180) deg -= 360;
+    while (deg < -180) deg += 360;
+    st.rotate = deg;
+  }
+  renderWallStickers();
+}
+
+$('wallStickersLayer').addEventListener('touchstart', e => {
+  if (e.touches.length !== 1) return;
+  const t = e.touches[0];
+  startStickerDrag(t.clientX, t.clientY, e.target, () => {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+  });
+}, { passive: false });
+window.addEventListener('touchmove', e => {
+  if (!stickerDrag || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  moveStickerDrag(t.clientX, t.clientY, () => {
+    if (e.cancelable) e.preventDefault();
+  });
+}, { passive: false });
+window.addEventListener('touchend', () => {
+  stickerDrag = null;
+});
+$('wallStickersLayer').addEventListener('mousedown', e => {
+  startStickerDrag(e.clientX, e.clientY, e.target, () => {
+    e.preventDefault();
+    e.stopPropagation();
+  });
+});
+window.addEventListener('mousemove', e => {
+  if (stickerDrag) moveStickerDrag(e.clientX, e.clientY, null);
+});
+window.addEventListener('mouseup', () => {
+  stickerDrag = null;
+});
+
+$('toggleStickerLayerBtn').onclick = () => {
+  stickersBehindIcons = !stickersBehindIcons;
+  $('toggleStickerLayerBtn').classList.toggle('active', stickersBehindIcons);
+  $('toggleStickerLayerBtn').textContent = stickersBehindIcons ? '🖼️ 画像：後ろ' : '🖼️ 画像：前';
+  renderWallStickers();
+  showToast(stickersBehindIcons ? 'アイコンの後ろに配置しました' : 'アイコンの手前に配置しました');
+};
+$('toggleWallEditMode').onclick = () => {
+  wallEditMode = !wallEditMode;
+  if (wallEditMode && layoutEditMode) {
+    layoutEditMode = false;
+    $('phone').classList.remove('layout-edit-mode');
+    $('toggleLayoutEditMode').classList.remove('active');
+    $('toggleLayoutEditMode').textContent = '🧩 アイコン配置';
+    $('layoutEditBanner').style.display = 'none';
+  }
+  $('phone').classList.toggle('wall-edit-mode', wallEditMode);
+  $('toggleWallEditMode').classList.toggle('active', wallEditMode);
+  $('toggleWallEditMode').textContent = wallEditMode ? '✅ 壁紙調整完了' : '🖐️ 壁紙調整';
+  renderWallStickers();
+  if (wallEditMode) showToast('🖐️ 壁紙やシールを指で直接動かして調整できます');
+};
+document.querySelectorAll('[data-sframe]').forEach(btn => {
+  btn.onclick = () => {
+    const st = wallStickers.find(x => x.id === selectedStickerId);
+    if (!st) return;
+    st.frame = btn.dataset.sframe;
+    renderWallStickers();
+  };
+});
+document.querySelectorAll('[data-sanim]').forEach(btn => {
+  btn.onclick = () => {
+    const st = wallStickers.find(x => x.id === selectedStickerId);
+    if (!st) return;
+    st.anim = btn.dataset.sanim;
+    renderWallStickers();
+  };
+});
+$('stickerScale').oninput = e => {
+  const st = wallStickers.find(x => x.id === selectedStickerId);
+  if (!st) return;
+  st.width = +e.target.value;
+  renderWallStickers();
+};
+$('stickerRotate').oninput = e => {
+  const st = wallStickers.find(x => x.id === selectedStickerId);
+  if (!st) return;
+  st.rotate = +e.target.value;
+  renderWallStickers();
+};
+$('stickerOrigBtn').onclick = () => {
+  const st = wallStickers.find(x => x.id === selectedStickerId);
+  if (!st) return;
+  st.cutout = null;
+  $('stickerStatus').textContent = '元の画像に戻しました。';
+  renderWallStickers();
+};
+$('stickerFrontBtn').onclick = () => {
+  const idx = wallStickers.findIndex(x => x.id === selectedStickerId);
+  if (idx < 0) return;
+  const [item] = wallStickers.splice(idx, 1);
+  wallStickers.push(item);
+  renderWallStickers();
+};
+$('stickerDeleteBtn').onclick = () => {
+  wallStickers = wallStickers.filter(x => x.id !== selectedStickerId);
+  selectedStickerId = wallStickers.length ? wallStickers[wallStickers.length - 1].id : null;
+  renderWallStickers();
+};
+
+$('wallpapers').innerHTML = wallColors.map((c, i) => `
+  <button type="button" class="wall ${i === 0 ? 'active' : ''}" data-wall="${i}" style="background:${c}"></button>
+`).join('');
+$('wallpapers').onclick = e => {
+  let b = e.target.closest('[data-wall]');
+  if (!b) return;
+  wallIndex = +b.dataset.wall;
+  s.wall = null;
+  s.wallIsPhoto = false;
+  $('wallBaseStatus').textContent = 'プリセット壁紙を適用中です。';
+  document.querySelectorAll('[data-wall]').forEach(x => x.classList.toggle('active', x === b));
+  renderHome();
+};
+
+$('wallpaperInput').onchange = async e => {
+  let f = e.target.files[0];
+  if (!f) return;
+  try {
+    const dataUrl = await readFileAsDataURL(f, 1800);
+    s.wall = dataUrl;
+    s.wallIsPhoto = true;
+    s.wallZoom = 100;
+    s.wallOffsetX = 0;
+    s.wallOffsetY = 0;
+    s.wallBlur = 0;
+    $('wallZoom').value = 100;
+    $('wallPosX').value = 0;
+    $('wallPosY').value = 0;
+    $('wallBlur').value = 0;
+    $('wallBaseStatus').textContent = `ベース画像「${f.name}」を設定しました！`;
+    document.querySelectorAll('[data-wall]').forEach(x => x.classList.remove('active'));
+    renderHome();
+    showToast('🖼️ 壁紙のベース画像を設定しました！');
+  } catch (err) {}
+  e.target.value = '';
+};
+
+$('wallSolidColor').oninput = e => {
+  s.wall = e.target.value;
+  s.wallIsPhoto = false;
+  if (document.activeElement !== $('wallSolidColorHex')) {
+    $('wallSolidColorHex').value = e.target.value.toUpperCase();
+  }
+  $('wallBaseStatus').textContent = '単色カラーをベース壁紙に設定中です。';
+  document.querySelectorAll('[data-wall]').forEach(x => x.classList.remove('active'));
+  renderHome();
+};
+$('wallSolidColorHex').oninput = e => {
+  const hex = normalizeHex(e.target.value);
+  if (!hex) return;
+  s.wall = hex;
+  s.wallIsPhoto = false;
+  $('wallSolidColor').value = hex;
+  $('wallBaseStatus').textContent = `カラーコード（${hex.toUpperCase()}）をベース壁紙に設定中です。`;
+  document.querySelectorAll('[data-wall]').forEach(x => x.classList.remove('active'));
+  renderHome();
+};
+$('wallSolidColorHex').onblur = () => {
+  $('wallSolidColorHex').value = $('wallSolidColor').value.toUpperCase();
+};
+$('resetWallBase').onclick = () => {
+  s.wall = null;
+  s.wallIsPhoto = false;
+  $('wallBaseStatus').textContent = '初期のプリセット壁紙に戻しました。';
+  document.querySelectorAll('[data-wall]').forEach((x, i) => x.classList.toggle('active', i === wallIndex));
+  renderHome();
+};
+$('resetWallPosBtn').onclick = () => {
+  s.wallZoom = 100;
+  s.wallOffsetX = 0;
+  s.wallOffsetY = 0;
+  $('wallZoom').value = 100;
+  $('wallPosX').value = 0;
+  $('wallPosY').value = 0;
+  updateBaseLayerTransform();
+};
+$('wallZoom').oninput = e => { s.wallZoom = +e.target.value; updateBaseLayerTransform(); };
+$('wallPosX').oninput = e => { s.wallOffsetX = +e.target.value; updateBaseLayerTransform(); };
+$('wallPosY').oninput = e => { s.wallOffsetY = +e.target.value; updateBaseLayerTransform(); };
+$('wallBlur').oninput = e => { s.wallBlur = +e.target.value; updateBaseLayerTransform(); };
+
+$('iconThemes').onclick = e => {
+  let b = e.target.closest('[data-theme]');
+  if (!b) return;
+  s.theme = b.dataset.theme;
+  iosApps.forEach(a => {
+    a.customBg = null;
+    a.customPhoto = null;
+  });
+  document.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('active', x === b));
+  if (editingAppId) openIconEditor(editingAppId);
+  renderHome();
+};
+
+/* =========================================
+   iPhoneカメラロール保存＆共有シート対応出力処理
+========================================= */
+const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let currentSaveBlob = null;
+let currentSaveFilename = 'image.png';
+
+function triggerSaveImage(dataUrl, filename, titleText = '📱 iPhoneに画像を保存') {
+  fetch(dataUrl).then(r => r.blob()).then(blob => {
+    currentSaveBlob = blob;
+    currentSaveFilename = filename;
+    if (isIOSDevice) {
+      $('iosSaveTitle').textContent = titleText;
+      $('iosSaveImg').src = dataUrl;
+      $('iosSaveModal').classList.add('open');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+}
+
+$('iosCloseSaveBtn').onclick = () => {
+  $('iosSaveModal').classList.remove('open');
+};
+$('iosSaveModal').onclick = e => {
+  if (e.target === $('iosSaveModal')) $('iosSaveModal').classList.remove('open');
+};
+$('iosShareSaveBtn').onclick = async () => {
+  if (!currentSaveBlob) return;
+  const file = new File([currentSaveBlob], currentSaveFilename, { type: currentSaveBlob.type || 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: 'Widget & Home Studio'
+      });
+      $('iosSaveModal').classList.remove('open');
+      showToast('✨ 画像を保存・共有しました！');
+    } catch (err) {}
+  } else {
+    showToast('👆 上の画像を長押しして「写真に保存」を選んでください');
+  }
+};
+
+async function saveNode(node, name, titleText = '📱 iPhoneに画像を保存') {
+  $('saveStatus').textContent = '✨ 高画質画像を生成中です…';
+  try {
+    let canvas = await html2canvas(node, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: null
+    });
+    const dataUrl = canvas.toDataURL('image/png');
+    triggerSaveImage(dataUrl, name, titleText);
+    $('saveStatus').textContent = `🎉 「${name}」の準備が完了しました！`;
+    showToast(`🎉 「${name}」の準備が完了しました！`);
+  } catch (err) {
+    $('saveStatus').textContent = '⚠️ 画像生成に失敗しました。もう一度お試しください。';
+    showToast('⚠️ 画像生成に失敗しました');
+  }
+}
+
+$('saveWallpaperOnly').onclick = async () => {
+  $('saveStatus').textContent = '✨ 壁紙画像を生成中...';
+  const prevSelected = selectedStickerId;
+  selectedStickerId = null;
+  renderWallStickers();
+
+  const phone = $('phone');
+  const clone = phone.cloneNode(true);
+  clone.style.position = 'fixed';
+  clone.style.left = '-9999px';
+  clone.style.top = '0';
+  clone.style.margin = '0';
+  clone.style.border = '0';
+  clone.style.borderRadius = '0';
+  clone.style.boxShadow = 'none';
+  clone.style.width = '390px';
+  clone.style.height = '844px';
+  clone.classList.remove('wall-edit-mode');
+  clone.classList.remove('layout-edit-mode');
+
+  ['.island', '.status', '.phone-date', '.home-canvas-grid', '.dock', '.home-bar'].forEach(sel => {
+    const el = clone.querySelector(sel);
+    if (el) el.remove();
+  });
+
+  const stickersLayer = clone.querySelector('.wall-stickers-layer');
+  if (stickersLayer) {
+    stickersLayer.style.zIndex = '2';
+    stickersLayer.style.transform = 'scale(1.258)';
+    stickersLayer.style.transformOrigin = 'top left';
+    stickersLayer.style.width = '310px';
+    stickersLayer.style.height = '672px';
+  }
+
+  document.body.appendChild(clone);
+  try {
+    const canvas = await html2canvas(clone, {
+      scale: 3,
+      useCORS: true,
+      width: 390,
+      height: 844
+    });
+    const dataUrl = canvas.toDataURL('image/png');
+    triggerSaveImage(dataUrl, 'iphone-wallpaper.png', '🖼️ iPhone壁紙を保存');
+    $('saveStatus').textContent = '🎉 壁紙画像を生成しました！「写真」から壁紙に設定できます。';
+    showToast('🖼️ 壁紙画像の準備が完了しました！');
+  } finally {
+    clone.remove();
+    selectedStickerId = prevSelected;
+    renderWallStickers();
+  }
+};
+
+$('saveAllIconsZip').onclick = async () => {
+  if (typeof JSZip === 'undefined') {
+    $('saveStatus').textContent = '⚠️ ZIPライブラリの読み込み中です。数秒後にもう一度お試しください。';
+    return;
+  }
+  const targetApps = iosApps.filter(a => a.checked);
+  if (targetApps.length === 0) {
+    $('saveStatus').textContent = '⚠️ 保存するアプリアイコンを1つ以上チェックしてください。';
+    showToast('⚠️ 保存するアイコンを選択してください');
+    return;
+  }
+  $('saveStatus').textContent = `📦 ${targetApps.length}個のアイコンPNGをZIPにまとめています...`;
+  const zip = new JSZip();
+  const folder = zip.folder('iphone-icons');
+  for (const app of targetApps) {
+    const idx = iosApps.findIndex(x => x.id === app.id);
+    const bg = getAppBg(app, idx);
+    const b64 = await createIconBase64Async(app, bg);
+    const safeName = (app.label || app.id).replace(/[\\/:*?"<>|]/g, '_');
+    folder.file(`${safeName}.png`, b64, { base64: true });
+  }
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `iphone-icons-${targetApps.length}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $('saveStatus').textContent = `🎉 ${targetApps.length}個のアイコンPNG入りZIPを保存しました！`;
+  showToast(`📦 ${targetApps.length}個のアイコンをZIP保存しました！`);
+};
+
+$('saveWidget').onclick = () => {
+  const targetWidget = homeWidgets.find(w => w.id === activeWidgetId) || homeWidgets[0] || s;
+  let w = makeWidget(targetWidget, false);
+  w.style.position = 'fixed';
+  w.style.left = '-9999px';
+  document.body.append(w);
+  saveNode(w, `widget-${targetWidget.size}.png`, '🧩 ウィジェット画像を保存').finally(() => w.remove());
+};
+
+$('saveWidgetVideo').onclick = async () => {
+  const targetWidget = homeWidgets.find(w => w.id === activeWidgetId) || homeWidgets[0] || s;
+  if (typeof MediaRecorder === 'undefined') {
+    showToast('⚠️ お使いのブラウザは動画録画に非対応です');
+    return;
+  }
+  $('saveStatus').textContent = '🎬 動くウィジェット動画を録画中（約3秒）…';
+  showToast('🎬 3秒間のループ動画を録画しています...');
+
+  const { w, h } = getWidgetSizePx(targetWidget.size);
+  const scale = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+
+  const slide = getCurrentSlide(targetWidget);
+  const src = slide ? (slide.cutout || slide.photo) : null;
+  let loadedImg = null;
+  if (src) {
+    loadedImg = await new Promise(res => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+
+  const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+    ? 'video/mp4'
+    : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+  const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType });
+  const chunks = [];
+  recorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+
+  const animType = (slide && slide.anim !== undefined) ? slide.anim : targetWidget.anim;
+  const targetMode = targetWidget.animTarget || 'media';
+  const durationMs = 3000;
+  const startTime = performance.now();
+
+  function drawFrame(now) {
+    const t = ((now - startTime) % durationMs) / durationMs;
+    const rad = t * Math.PI * 2;
+    let dy = 0, rotDeg = 0, sc = 1;
+    if (animType === 'float') dy = -Math.sin(rad) * 7;
+    else if (animType === 'sway') rotDeg = Math.sin(rad) * 4;
+    else if (animType === 'pulse') sc = 1 + Math.sin(rad) * 0.05;
+    else if (animType === 'bounce') dy = -Math.abs(Math.sin(rad)) * 10;
+
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.clearRect(0, 0, w, h);
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 26);
+    ctx.clip();
+    ctx.fillStyle = targetWidget.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (loadedImg && slide) {
+      ctx.save();
+      ctx.translate(w / 2 + (slide.x || 0), h / 2 + (slide.y || 0));
+      if (targetMode === 'media' || targetMode === 'both') {
+        ctx.translate(0, dy);
+        ctx.rotate(rotDeg * Math.PI / 180);
+        ctx.scale(sc, sc);
+      }
+      const userScale = (slide.scale || 100) / 100;
+      ctx.rotate((slide.rotate || 0) * Math.PI / 180);
+      ctx.scale(userScale, userScale);
+
+      let drawW = loadedImg.width, drawH = loadedImg.height;
+      if (!slide.cutout && targetWidget.style === 'natural') {
+        const fit = getCoverFitDimensions(drawW, drawH, w, h);
+        drawW = fit.w;
+        drawH = fit.h;
+      } else {
+        const ratio = Math.min((w * 0.85) / drawW, (h * 0.85) / drawH);
+        drawW *= ratio;
+        drawH *= ratio;
+      }
+      ctx.drawImage(loadedImg, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+    }
+
+    if (targetWidget.showText && (targetWidget.text || targetWidget.subText)) {
+      ctx.save();
+      ctx.translate(w / 2 + (targetWidget.textX || 0), h / 2 + (targetWidget.textY || 0));
+      if (targetMode === 'text' || targetMode === 'both') {
+        ctx.translate(0, dy);
+        ctx.rotate(rotDeg * Math.PI / 180);
+        ctx.scale(sc, sc);
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (targetWidget.text) {
+        ctx.fillStyle = targetWidget.mainColor || targetWidget.ink;
+        ctx.font = `700 ${targetWidget.mainSize || 21}px sans-serif`;
+        ctx.fillText(targetWidget.text, 0, targetWidget.subText ? -10 : 0);
+      }
+      if (targetWidget.subText) {
+        ctx.fillStyle = targetWidget.subColor || targetWidget.ink;
+        ctx.font = `700 ${targetWidget.subSize || 11}px sans-serif`;
+        ctx.fillText(targetWidget.subText, 0, targetWidget.text ? 14 : 0);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  recorder.start();
+  await new Promise(resolve => {
+    function step(now) {
+      drawFrame(now);
+      if (now - startTime < durationMs) {
+        requestAnimationFrame(step);
+      } else {
+        recorder.stop();
+        resolve();
+      }
+    }
+    requestAnimationFrame(step);
+  });
+
+  await new Promise(resolve => { recorder.onstop = resolve; });
+  const videoBlob = new Blob(chunks, { type: mimeType });
+  const url = URL.createObjectURL(videoBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `widget-motion.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  $('saveStatus').textContent = `🎉 動くウィジェット動画（widget-motion.${ext}）を保存しました！`;
+  showToast('🎬 動くウィジェット動画を保存しました！');
+};
+
+$('saveHome').onclick = () => {
+  const prevSel = selectedStickerId;
+  selectedStickerId = null;
+  renderWallStickers();
+  saveNode($('phone'), 'home-screen-preview.png', '📱 ホーム画面完成イメージを保存').finally(() => {
+    selectedStickerId = prevSel;
+    renderWallStickers();
+  });
+};
+
+render();
+</script>
+</body>
+</html>
